@@ -8,6 +8,8 @@ import React from 'react';
 import { registerClientPlugin } from '@seance/client';
 import { CounterPlugin } from './CounterPlugin.js';
 import { OuijaBoard } from '@seance/ouija/client';
+import { HauntedRetro } from '@seance/haunted-retro/client';
 
 registerClientPlugin('counter', CounterPlugin as React.ComponentType<unknown>);
 registerClientPlugin('ouija', OuijaBoard as React.ComponentType<unknown>);
+registerClientPlugin('haunted-retro', HauntedRetro as React.ComponentType<unknown>);

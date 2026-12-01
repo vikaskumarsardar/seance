@@ -20,7 +20,8 @@
     "@seance/core": "workspace:*",
     "dotenv": "^16.6.1",
     "ws": "^8.16.0",
-    "@seance/ouija": "workspace:*"
+    "@seance/ouija": "workspace:*",
+    "@seance/haunted-retro": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.11.5",

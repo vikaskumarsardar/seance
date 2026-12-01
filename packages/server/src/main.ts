@@ -5,6 +5,7 @@ import "dotenv/config";
 import { registerPlugin } from "./pluginRegistry.js";
 import { startServer } from "./server.js";
 import { ouijaPlugin } from "@seance/ouija";
+import { retroPlugin } from "@seance/haunted-retro";
 
 // ---------------------------------------------------------------------------
 // Built-in demo plugin: "counter"
@@ -28,6 +29,9 @@ registerPlugin({
 
 // App: collaborative Ouija board (apps/ouija)
 registerPlugin(ouijaPlugin);
+
+// App: haunted team retrospective board (apps/haunted-retro)
+registerPlugin(retroPlugin);
 
 const port = parseInt(process.env.PORT ?? "3001", 10);
 startServer({ port });

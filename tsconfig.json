@@ -30,6 +30,9 @@
       "path": "./apps/ouija"
     },
     {
+      "path": "./apps/haunted-retro"
+    },
+    {
       "path": "./apps/web"
     }
   ],
