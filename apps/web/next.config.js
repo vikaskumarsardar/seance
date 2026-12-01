@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@seance/client", "@seance/core"],
+  transpilePackages: ["@seance/client", "@seance/core", "@seance/ouija"],
   webpack: (config) => {
     // Allow ESM-style "./Foo.js" imports to resolve to Foo.ts / Foo.tsx sources.
     config.resolve.extensionAlias = {

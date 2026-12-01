@@ -19,7 +19,8 @@
     "@prisma/client": "^5.9.1",
     "@seance/core": "workspace:*",
     "dotenv": "^16.6.1",
-    "ws": "^8.16.0"
+    "ws": "^8.16.0",
+    "@seance/ouija": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.11.5",

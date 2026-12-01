@@ -4,6 +4,7 @@
 import "dotenv/config";
 import { registerPlugin } from "./pluginRegistry.js";
 import { startServer } from "./server.js";
+import { ouijaPlugin } from "@seance/ouija";
 
 // ---------------------------------------------------------------------------
 // Built-in demo plugin: "counter"
@@ -24,6 +25,9 @@ registerPlugin({
     }
   },
 });
+
+// App: collaborative Ouija board (apps/ouija)
+registerPlugin(ouijaPlugin);
 
 const port = parseInt(process.env.PORT ?? "3001", 10);
 startServer({ port });

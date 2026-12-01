@@ -7,5 +7,7 @@
 import React from 'react';
 import { registerClientPlugin } from '@seance/client';
 import { CounterPlugin } from './CounterPlugin.js';
+import { OuijaBoard } from '@seance/ouija/client';
 
 registerClientPlugin('counter', CounterPlugin as React.ComponentType<unknown>);
+registerClientPlugin('ouija', OuijaBoard as React.ComponentType<unknown>);
