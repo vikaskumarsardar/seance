@@ -28,5 +28,8 @@ export type { PresencePanelProps } from "./PresencePanel.js";
 export {
   registerClientPlugin,
   getClientPlugin,
+  getClientPluginMeta,
+  getRegisteredClientApps,
   getRegisteredClientAppTypes,
 } from "./clientPluginRegistry.js";
+export type { ClientApp } from "./clientPluginRegistry.js";

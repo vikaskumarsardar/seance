@@ -19,6 +19,7 @@ pnpm dev          # builds core + client first, then runs all four watchers
 pnpm build        # production: core → server → client → web (in order)
 pnpm test         # vitest across all packages
 pnpm db:migrate   # applies Prisma migrations
+pnpm new-app <name> "Title"   # scaffold a new app from templates/app
 ```
 
 ## Environment variables
@@ -28,13 +29,14 @@ pnpm db:migrate   # applies Prisma migrations
 | `DATABASE_URL` | server | `postgresql://seance:seance@localhost:5433/seance` |
 | `PORT` | server | `3001` |
 | `PUBLIC_ORIGIN` | server | `http://localhost:3000` |
-| `NEXT_PUBLIC_WS_URL` | web | `ws://localhost:3001` |
+| `NEXT_PUBLIC_WS_URL` | host | `ws://localhost:3001` |
+| `SEANCE_APPS` | server + host | unset = every installed app; `ouija` = one-app deployment |
 
 ## Coding conventions
 
 **ESM `.js` imports** — TypeScript source files import each other with `.js` extensions (e.g. `import { foo } from "./bar.js"`). This is required for Node ESM and must be followed in every package.
 
-**`"use client"` directive** — Every file in `packages/client/src/` and `apps/web/plugins/` that uses React hooks or browser APIs must start with `"use client"`. This propagates to consumers in Next.js.
+**`"use client"` directive** — Every file in `packages/client/src/`, `packages/host/plugins/` and `apps/*/src/client/` that uses React hooks or browser APIs must start with `"use client"`. This propagates to consumers in Next.js.
 
 **Server-authoritative reducers** — Clients never send state. They send actions. The server loads current state from DB, calls the plugin's pure reducer, persists the new state, then broadcasts `state_updated`. Reducers must be pure functions with no side effects.
 
@@ -44,6 +46,6 @@ pnpm db:migrate   # applies Prisma migrations
 
 **Persist before broadcast** — `updateRoomState` must succeed before `state_updated` is broadcast. If the DB write fails, send an error only to the dispatcher; do not broadcast.
 
-**Plugin registration is boot-time only** — `registerPlugin` on the server must be called before `startServer()`. After that the registry is locked and throws on new registrations.
+**Plugin registration is boot-time only** — apps are listed in `packages/server/src/apps.ts` (added by `pnpm new-app`) and registered before `startServer()`; `SEANCE_APPS` selects which ones run. After start the registry is locked.
 
 **Cross-package imports** — Always use package names (`@seance/core`, `@seance/client`), never relative paths that cross package boundaries.

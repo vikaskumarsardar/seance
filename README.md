@@ -1,104 +1,108 @@
 # 👻 Séance
 
-**A skeleton for real-time multiplayer web apps.** Rooms, invite links, live presence and server-authoritative shared state are already wired up. An app only supplies a state type, a reducer and a React component.
+**A starter template for real-time multiplayer web apps.** Rooms, invite links, live presence and server-authoritative shared state are already built. You write only your app's **rules** (a pure reducer) and its **screen** (a React component).
 
-Built for the **Kiroween 2026** hackathon (Skeleton Crew category) with [Kiro](https://kiro.dev).
+Built for **Kiroween 2026**, Skeleton Crew category, with [Kiro](https://kiro.dev). Two very different apps prove the skeleton:
 
-```
-create room ──► share link ──► friends join by name ──► everyone sees the same state, live
-```
+| App | What it is | Folder |
+|---|---|---|
+| 🔮 **Ouija** | A party game. Everyone's cursor is a ghost hand, and the planchette sits in the middle of all hands, so the group has to steer together to spell the spirit's answer. | [`apps/ouija`](apps/ouija) |
+| 🎃 **Haunted Retro** | A team tool. Write retro cards in secret, reveal them together, vote with candles, discuss the top items and export a summary. | [`apps/haunted-retro`](apps/haunted-retro) |
 
-## What the skeleton gives you
+Each app is about 500–600 lines, mostly its UI and styling, and contains **no networking, persistence or presence code**. Adding an app to the skeleton is one generated folder plus one registry entry on the server and one in the site.
 
-| | |
-|---|---|
-| **Rooms** | Create a room and get a shareable `/room/<id>` link. Joining needs a display name only, no accounts. |
-| **Presence** | A live "who's here" list. A 10-second grace period means a page refresh doesn't drop you. |
-| **Shared state** | Any client dispatches actions, the server runs your reducer and every client re-renders. State is saved in Postgres, so rooms survive refreshes and restarts. |
-| **Plugin model** | An app plugs in with `registerPlugin` (server) and `registerClientPlugin` (browser). The core packages are never edited. |
-| **Halloween UI kit** | `ThemeProvider`, `RoomLobby` and `PresencePanel` in a dark purple and green theme. |
-
-## Quick start
+## Use this template
 
 Requirements: Node 20+, pnpm 9+, Docker.
 
 ```bash
+git clone <this repo> my-game && cd my-game
 pnpm install
-docker compose up -d                                   # Postgres 16 on localhost:5433
+docker compose up -d                                  # Postgres 16 on localhost:5433
 cp packages/server/.env.example packages/server/.env
-cp apps/web/.env.example apps/web/.env.local
-pnpm db:migrate                                        # create the Room table
-pnpm dev                                               # server :3001 + web :3000
+cp packages/host/.env.example packages/host/.env.local
+pnpm db:migrate
+
+pnpm new-app haunted-chess "Haunted Chess"            # scaffold your app
+pnpm install
+SEANCE_APPS=haunted-chess pnpm dev                    # run just your app
 ```
 
-Open http://localhost:3000, create a **counter** room and open the invite link in a second window.
+Open http://localhost:3000, click **Create room**, and open the invite link in a second window. Then make it yours:
 
-## Build your own app on it
+| File | What you change |
+|---|---|
+| `apps/haunted-chess/src/reducer.ts` | State, actions and rules. Runs on the server for every action. |
+| `apps/haunted-chess/src/client/App.tsx` | The screen. Read `state`, call `dispatch(action)`. |
+| `apps/haunted-chess/src/index.ts` | Title, emoji and tagline. |
 
-**1. Server: define the state and the rules** (`packages/server/src/main.ts`)
+Delete `apps/ouija` and `apps/haunted-retro` (and their lines in `packages/server/src/apps.ts` and `packages/host/plugins/register.tsx`) if you don't want the demos.
 
-```ts
-registerPlugin({
-  appType: "counter",
-  initialState: { count: 0 },
-  reducer(state, action, participant) {
-    if (action.type === "inc") return { count: state.count + 1 };
-    return state;
-  },
-});
+### Try the demo apps
+
+```bash
+pnpm dev                       # every app, as a gallery
+SEANCE_APPS=ouija pnpm dev     # just Ouija
 ```
 
-**2. Browser: draw it** (`apps/web/plugins/`)
+## What the skeleton gives every app
 
-```tsx
-"use client";
-function Counter() {
-  const { state, dispatch } = useSharedState<{ count: number }, { type: "inc" }>();
-  return <button onClick={() => dispatch({ type: "inc" })}>{state.count}</button>;
-}
-registerClientPlugin("counter", Counter);
-```
+| | |
+|---|---|
+| **Rooms** | "Create room" gives a `/room/<id>` link. Joining needs a display name only, no accounts. |
+| **Presence** | A live "who's here" list. A 10-second grace period means a refresh doesn't drop you, and you rejoin automatically. |
+| **Shared state** | Clients send actions; the server runs the app's reducer, saves the result to Postgres, then broadcasts it. Rooms survive refreshes and restarts. |
+| **Safety** | Clients can't send state, only actions. Actions in a room run one at a time. A socket can only act in the room it joined. Messages over 64 KB and malformed JSON are rejected. |
+| **One app per deployment** | `SEANCE_APPS` picks which installed apps a server and site run. With one app, the site opens straight on that app's front page. |
+| **Halloween UI kit** | `ThemeProvider`, `RoomLobby`, `PresencePanel` and CSS variables in a dark purple and green theme. |
 
-Your app now appears on the landing page with its own rooms, presence and persistence.
-
-## Architecture
+## How it fits together
 
 ```
-apps/web          Next.js 14 host: landing page + /room/[id]
-packages/client   React: SeanceProvider, useRoom / usePresence / useSharedState, UI kit
-packages/core     Shared types + wire protocol (ClientMessage / ServerMessage, parseClientMessage)
-packages/server   Node + ws + Prisma: rooms, presence, per-room action queue, plugin registry
+packages/            THE SKELETON — reusable, apps never modify it
+  core/              types + wire protocol (ClientMessage / ServerMessage, PluginDefinition, AppMeta)
+  server/            Node + ws + Prisma: rooms, presence, per-room action queue; src/apps.ts lists apps
+  client/            React: SeanceProvider, useRoom / usePresence / useSharedState, UI kit
+  host/              Next.js 14 site: landing page + /room/[id], loads the enabled apps
+apps/                APPS BUILT ON IT — one self-contained package each
+  ouija/
+  haunted-retro/
+templates/app/       what `pnpm new-app` copies
 ```
 
-- **Server-authoritative.** Clients send actions, never state. Each room processes actions one at a time through a queue, so concurrent clicks can't conflict.
-- **Persist, then broadcast.** New state is written to Postgres before anyone sees it. If the write fails, nothing is broadcast.
-- **Safety.** Messages over 64 KB are rejected, malformed JSON gets an error instead of crashing the server, and a socket can only dispatch into the room it joined.
+One server hosts every enabled app. Each room remembers its app type, so an action in a room is routed to that app's reducer:
+
+```
+browser ──dispatch(action)──► server: room → appType → app.reducer(state, action, participant)
+                                      → save to Postgres → broadcast state to everyone in the room
+```
+
+## Deploy (one app per deployment)
+
+| Part | Where | Settings |
+|---|---|---|
+| Server + Postgres | Railway (or any Node host) | `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN` (the site's URL), `SEANCE_APPS=ouija`. Run `pnpm db:deploy` once. |
+| Site | Vercel (root `packages/host`) | `NEXT_PUBLIC_WS_URL` (the server's `wss://` URL), `SEANCE_APPS=ouija` |
+
+Repeat with `SEANCE_APPS=haunted-retro` for the second app. The server answers `GET /health` for health checks.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Builds the shared packages, then runs core and client watchers, the server and Next.js together |
-| `pnpm test` | Runs the unit tests (Vitest) |
+| `pnpm dev` | Builds the shared packages, then runs every watcher, the server and the site |
+| `pnpm new-app <name> "Title"` | Scaffolds `apps/<name>` from the template and wires it in |
+| `pnpm test` | Unit tests (Vitest): protocol, presence, queue, app selection, and each app's reducer |
 | `pnpm build` | Production build of every package |
 | `pnpm db:migrate` | Applies Prisma migrations locally |
 
-## Configuration
-
-| Variable | Where | Default |
-|---|---|---|
-| `DATABASE_URL` | server | `postgresql://seance:seance@localhost:5433/seance` |
-| `PORT` | server | `3001` |
-| `PUBLIC_ORIGIN` | server, used to build invite links | `http://localhost:3000` |
-| `NEXT_PUBLIC_WS_URL` | web | `ws://localhost:3001` |
-
 ## Built with Kiro
 
-The skeleton was built spec-first in Kiro. See [`.kiro/specs/seance-skeleton/`](.kiro/specs/seance-skeleton/):
+Everything Kiro produced is in [`.kiro/`](.kiro):
 
-- `requirements.md`: 12 requirements in EARS format, revised after review to fix a refresh-identity bug before any code existed.
-- `design.md`: architecture, protocol, data model and 10 correctness properties.
-- `tasks.md`: an ordered implementation plan, each task linked to its requirements.
+- **Specs** ([`.kiro/specs/`](.kiro/specs)): requirements → design → tasks for the skeleton, Ouija and Haunted Retro. The skeleton's requirements were revised after review to fix a refresh-identity bug before any code existed. Each app's `tasks.md` records what changed between Kiro's plan and the final code, and why.
+- **Steering** ([`.kiro/steering/`](.kiro/steering)): product, tech, structure and an app-authoring guide. Kiro loaded these automatically when it planned the apps.
+- **Hooks** ([`.kiro/hooks/`](.kiro/hooks)): runs the server test suite whenever a server source file is saved.
 
 ## License
 

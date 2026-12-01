@@ -1,41 +1,37 @@
 # Séance — Project Structure
 
-## Package layout
+## Layout
 
 ```
 seance/
-├── packages/
-│   ├── core/     @seance/core    — shared types + wire protocol (no deps)
-│   ├── client/   @seance/client  — React provider, hooks, UI kit, client plugin registry
-│   └── server/   @seance/server  — WS server, DB, presence, action queue, server plugin registry
-└── apps/
-    └── web/      @seance/web     — Next.js 14 host (landing page + /room/[id])
+├── packages/            THE SKELETON (reusable; apps never modify it)
+│   ├── core/            @seance/core    shared types, wire protocol, AppMeta, parseEnabledApps
+│   ├── server/          @seance/server  WS server, rooms, presence, action queue, Postgres; src/apps.ts lists installed apps
+│   ├── client/          @seance/client  React provider, hooks, UI kit, client plugin registry
+│   └── host/            @seance/host    Next.js 14 site: landing page (gallery or single app) + /room/[id]
+├── apps/                APPS BUILT ON THE SKELETON (one folder each)
+│   ├── ouija/           @seance/ouija          cooperative spirit board
+│   └── haunted-retro/   @seance/haunted-retro  team retrospective board
+├── templates/app/       starting point copied by `pnpm new-app`
+└── scripts/new-app.mjs  the generator
 ```
 
-**Dependency flow:** `core` → `client` and `server` → `web`. Lower layers never import from higher ones.
+**Dependency flow:** `core` → `client`, `server` → apps → `server` (composition) and `host` (composition). Apps depend only on `@seance/core` and `@seance/client`.
 
-## Key files
+## Anatomy of an app (`apps/<name>`)
 
 | File | Role |
 |---|---|
-| `packages/core/src/index.ts` | `PluginDefinition`, `ClientMessage`, `ServerMessage`, `Participant`, `parseClientMessage` |
-| `packages/server/src/main.ts` | Boot entry point — call `registerPlugin` here before `startServer()` |
-| `packages/server/src/pluginRegistry.ts` | Server registry: `registerPlugin`, `getPlugin`, `lockRegistry` |
-| `packages/server/src/messageHandler.ts` | Routes WS frames: create/join room, dispatch action, reducer execution |
-| `packages/server/src/roomActionQueue.ts` | Per-room serial async queue |
-| `packages/client/src/clientPluginRegistry.ts` | Client registry: `registerClientPlugin`, `getClientPlugin` |
-| `packages/client/src/hooks.ts` | `useRoom`, `usePresence`, `useSharedState` |
-| `apps/web/plugins/register.tsx` | Side-effect module that calls `registerClientPlugin` for every plugin |
-| `apps/web/plugins/CounterPlugin.tsx` | Reference plugin implementation |
+| `src/reducer.ts` | State type, action type, pure reducer. Runs on the server. |
+| `src/index.ts` | Framework-free entry: `<camel>Meta` (title, emoji, tagline) and `<camel>Plugin` (PluginDefinition). Safe to import on the server. |
+| `src/client/App.tsx` (or named component) | `"use client"` React screen using `useSharedState` / `usePresence` / `useRoom`. |
+| `src/client/index.ts` | Exports the component; imported as `@seance/<name>/client`. |
+| `src/reducer.test.ts` | Vitest tests for the reducer. |
 
 ## Where new things go
 
-**New app/plugin:** add a server `registerPlugin` call in `packages/server/src/main.ts`, create a React component under `apps/web/plugins/`, and register it in `apps/web/plugins/register.tsx`. Nothing else changes.
-
-**New shared type or wire message:** edit `packages/core/src/index.ts` only. Rebuild core before client and server.
-
-**New UI component for the platform (not a plugin):** add to `packages/client/src/` and export from `packages/client/src/index.ts`.
-
-**New Next.js page or route:** add under `apps/web/app/`.
-
-**Second frontend app:** create a new directory under `apps/` and add it to `pnpm-workspace.yaml`. It can import `@seance/core` and `@seance/client` directly.
+- **New app:** `pnpm new-app <name> "Title"`. It copies `templates/app`, adds the app to `packages/server/src/apps.ts` and `packages/host/plugins/register.tsx` at the `// @seance:` markers, and adds the workspace dependencies. Never register apps anywhere else.
+- **Choose which apps a deployment runs:** the `SEANCE_APPS` env var (server and host). One app per deployment is the normal setup.
+- **New shared type or wire message:** `packages/core/src/index.ts` only.
+- **New platform UI component:** `packages/client/src/`, exported from its `index.ts`.
+- **New page or route:** `packages/host/app/`.

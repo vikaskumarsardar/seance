@@ -1,5 +1,5 @@
 {
-  "name": "@seance/web",
+  "name": "@seance/host",
   "version": "0.1.0",
   "private": true,
   "scripts": {

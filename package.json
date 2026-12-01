@@ -7,11 +7,12 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -n core,client,ouija,retro,server,web -c magenta,blue,yellow,red,green,cyan \"pnpm --filter @seance/core dev\" \"pnpm --filter @seance/client dev\" \"pnpm --filter @seance/ouija dev\" \"pnpm --filter @seance/haunted-retro dev\" \"pnpm --filter @seance/server dev\" \"pnpm --filter @seance/web dev\"",
+    "dev": "concurrently -n core,client,apps,server,host -c magenta,blue,yellow,green,cyan \"pnpm --filter @seance/core dev\" \"pnpm --filter @seance/client dev\" \"pnpm --filter \\\"./apps/*\\\" --parallel dev\" \"pnpm --filter @seance/server dev\" \"pnpm --filter @seance/host dev\"",
     "db:migrate": "pnpm --filter @seance/server db:migrate",
-    "build": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter @seance/ouija build && pnpm --filter @seance/haunted-retro build && pnpm --filter @seance/server build && pnpm --filter @seance/web build",
+    "build": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/server build && pnpm --filter @seance/host build",
     "test": "pnpm --recursive run test",
-    "predev": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter @seance/ouija build && pnpm --filter @seance/haunted-retro build"
+    "predev": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build",
+    "new-app": "node scripts/new-app.mjs"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

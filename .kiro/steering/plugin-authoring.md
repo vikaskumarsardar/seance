@@ -1,83 +1,65 @@
-# Séance — Plugin Authoring Guide
+# Séance — Building an App
 
-A plugin is three things: a state shape, a pure reducer, and a React component. The platform handles rooms, persistence, presence, and broadcasting.
+An app is three things: a state shape, a pure reducer, and a React screen. The skeleton handles rooms, invite links, presence, persistence and broadcasting.
 
-## 1. Register on the server
+## 1. Generate it
 
-In `packages/server/src/main.ts`, call `registerPlugin` before `startServer()`:
-
-```ts
-import { registerPlugin } from "./pluginRegistry.js";
-
-registerPlugin({
-  appType: "my-app",          // unique string key — used in URLs and wire protocol
-  initialState: { score: 0 }, // serialised to Postgres as JSON on room creation
-  reducer(state, action, participant) {
-    // Must be pure. participant is { participantId, displayName, joinedAt }.
-    if (action.type === "add") return { score: state.score + action.amount };
-    return state;             // always return state for unrecognised actions
-  },
-});
+```bash
+pnpm new-app haunted-chess "Haunted Chess"
+pnpm install
+SEANCE_APPS=haunted-chess pnpm dev     # or plain `pnpm dev` for every app
 ```
 
-`registerPlugin` throws after `startServer()` is called, so all plugins must be registered at boot time.
+This creates `apps/haunted-chess/` from `templates/app` and wires it into the server and host. Do not register apps by hand.
 
-## 2. Build the React component
+## 2. Write the rules — `src/reducer.ts`
 
-Create `apps/web/plugins/MyAppPlugin.tsx`. The file must start with `"use client"`.
-
-```tsx
-"use client";
-import { useSharedState } from "@seance/client";
-
-type MyState  = { score: number };
-type MyAction = { type: "add"; amount: number };
-
-export function MyAppPlugin() {
-  const { state, dispatch, error } = useSharedState<MyState, MyAction>();
-
-  return (
-    <div>
-      <p>Score: {state?.score ?? 0}</p>
-      {error && <p role="alert">{error}</p>}
-      <button onClick={() => dispatch({ type: "add", amount: 1 })}>+1</button>
-    </div>
-  );
+```ts
+export function reducer(state: State, action: unknown, participant: Participant): State {
+  if (typeof action !== "object" || action === null) return state;
+  const a = action as Record<string, unknown>;
+  switch (a.type) {
+    case "move":
+      if (typeof a.x !== "number") return state;   // validate every field
+      return { ...state, last: participant.displayName };
+    default:
+      return state;                                  // unknown actions change nothing
+  }
 }
 ```
 
-`useSharedState` returns the current shared state (always the server's version) and a `dispatch` function that sends a `dispatch_action` message. Never read from local component state to derive the shared value — always read from `state`.
+Rules for reducers:
+- **Pure.** No I/O, no `Math.random()`, no `Date.now()`, no `crypto.randomUUID()`. Derive ids from state (e.g. `${participantId}:${counter}`).
+- **Validate.** Actions arrive from the network as `unknown`. Return `state` unchanged for anything malformed or not allowed right now.
+- **Serialisable state.** Plain objects, arrays, strings, numbers, booleans. It is stored in Postgres as JSON.
+- **`participant` is trusted** (set by the server): use `participant.participantId` for ownership checks.
 
-## 3. Register the client plugin
+## 3. Draw the screen — `src/client/App.tsx`
 
-Add one line to `apps/web/plugins/register.tsx`:
+```tsx
+"use client";
+import { useSharedState, usePresence, useRoom } from "@seance/client";
 
-```ts
-import { MyAppPlugin } from "./MyAppPlugin.js";
-registerClientPlugin("my-app", MyAppPlugin as React.ComponentType<unknown>);
+export function HauntedChess() {
+  const { state, dispatch, error } = useSharedState<State, Action>();
+  const { presenceList } = usePresence();   // who is in the room
+  const { participantId } = useRoom();       // which participant I am
+  return <button onClick={() => dispatch({ type: "move", x: 1 })}>{state?.last}</button>;
+}
 ```
 
-The `appType` string must match exactly what was passed to `registerPlugin` on the server.
+Never hold the shared value in local component state; always render from `state`. Local state is fine for drafts and UI-only things (input text, hover).
 
-## That's it
+## 4. Describe it — `src/index.ts`
 
-The landing page automatically shows a "Create room" card for `"my-app"`. The room page renders `MyAppPlugin` inside the standard layout (plugin area + presence sidebar). No changes to `packages/core`, `packages/client`, or any platform file are needed.
+Set `title`, `emoji` and `tagline` in `<camel>Meta`. The host uses them for the gallery card, the single-app front page and the room header.
 
-## Rules for reducers
+## Available from the skeleton
 
-- **Pure** — no I/O, no random values, no mutation of `state`.
-- **Total** — always return a value for every action, including unknown ones (return `state` as the default).
-- **Serialisable state** — the return value is stored as Postgres JSON; use plain objects, arrays, strings, and numbers only.
-- **`participant` is informational** — it identifies who dispatched the action. Treat it as read-only context, never store the entire object in state.
-
-## Available hooks
-
-| Hook | Returns |
+| From | Use |
 |---|---|
-| `useSharedState<S, A>()` | `state: S`, `dispatch(action: A) => void`, `error: string \| null` |
-| `useRoom()` | `roomId`, `appType`, `participantId`, `joined`, `joinLink`, `error`, `createRoom`, `joinRoom` |
-| `usePresence()` | `presenceList: Participant[]` |
+| `@seance/core` | `Participant`, `PluginDefinition`, `AppMeta` types |
+| `@seance/client` hooks | `useSharedState<S, A>()`, `usePresence()`, `useRoom()` |
+| `@seance/client` UI | `ThemeProvider`, `RoomLobby`, `PresencePanel`, CSS variables (`--accent-purple`, `--accent-green`, `--bg-elevated`, `--border`, `--font-mono`, `--radius`) |
 
-## Available UI components
-
-`ThemeProvider`, `RoomLobby`, and `PresencePanel` are exported from `@seance/client` and can be reused or composed inside a plugin.
+Reference apps: `apps/ouija` (pointer-driven game, shared geometry) and `apps/haunted-retro` (phased workflow, voting, ownership).

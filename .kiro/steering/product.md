@@ -11,7 +11,7 @@ create room → share link → friends join by name → everyone sees the same s
 - **Rooms** — create a room, get a `/room/<id>` link; joining requires a display name only, no accounts.
 - **Presence** — a live "who's here" list with a 10-second grace period so a page refresh doesn't drop you.
 - **Shared state** — any client dispatches actions; the server runs the reducer and every client re-renders. State is persisted in Postgres across refreshes and restarts.
-- **Plugin model** — an app registers `registerPlugin` (server) + `registerClientPlugin` (browser). The core packages are never modified.
+- **App model** — `pnpm new-app <name>` scaffolds an app (pure reducer + React screen) in `apps/<name>`; the skeleton packages are never modified. `SEANCE_APPS` picks which apps a deployment runs, normally one.
 - **Halloween UI kit** — `ThemeProvider`, `RoomLobby`, and `PresencePanel` in a dark purple-and-green theme.
 
 **Target audience:** developers building small multiplayer experiences (games, collaborative tools, live widgets) who want the networking and presence infrastructure already solved.

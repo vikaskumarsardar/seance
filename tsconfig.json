@@ -21,19 +21,19 @@
       "path": "./packages/core"
     },
     {
+      "path": "./packages/client"
+    },
+    {
       "path": "./packages/server"
     },
     {
-      "path": "./packages/client"
+      "path": "./packages/host"
     },
     {
       "path": "./apps/ouija"
     },
     {
       "path": "./apps/haunted-retro"
-    },
-    {
-      "path": "./apps/web"
     }
   ],
   "exclude": [

@@ -25,6 +25,25 @@ export interface PluginDefinition<S, A> {
   reducer: (state: S, action: A, participant: Participant) => S;
 }
 
+/** How an app presents itself on the landing page. */
+export interface AppMeta {
+  appType: string;
+  title: string;
+  emoji: string;
+  tagline: string;
+}
+
+/**
+ * Parses the SEANCE_APPS setting ("ouija,haunted-retro"). Returns null when
+ * unset, empty or "all", meaning every installed app is enabled.
+ */
+export function parseEnabledApps(value: string | undefined | null): string[] | null {
+  if (!value) return null;
+  const list = value.split(",").map((s) => s.trim()).filter(Boolean);
+  if (list.length === 0 || list.includes("all")) return null;
+  return list;
+}
+
 // ---------------------------------------------------------------------------
 // Wire protocol — Client → Server
 // ---------------------------------------------------------------------------

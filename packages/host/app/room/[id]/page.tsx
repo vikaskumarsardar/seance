@@ -1,5 +1,5 @@
 "use client";
-// apps/web/app/room/[id]/page.tsx
+// packages/host/app/room/[id]/page.tsx
 // Room page — shows RoomLobby until joined, then renders the plugin UI.
 // Requirements: 12.3, 12.4
 
@@ -10,6 +10,7 @@ import {
   RoomLobby,
   PresencePanel,
   getClientPlugin,
+  getClientPluginMeta,
   getSavedDisplayName,
 } from '@seance/client';
 import '../../../plugins/register';
@@ -104,6 +105,7 @@ export default function RoomPage({ params }: { params: { id: string } }) {
   }
 
   const PluginComponent = appType ? getClientPlugin(appType) : undefined;
+  const appMeta = appType ? getClientPluginMeta(appType) : undefined;
 
   return (
     <>
@@ -131,7 +133,7 @@ export default function RoomPage({ params }: { params: { id: string } }) {
             flexGrow: 1,
           }}
         >
-          room ·{' '}
+          {appMeta ? `${appMeta.emoji} ${appMeta.title} · ` : ''}room ·{' '}
           <span style={{ color: 'var(--accent-green)' }}>{params.id}</span>
         </span>
         <button className="seance-copy-btn" onClick={handleCopy}>
