@@ -5,6 +5,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -224,7 +225,10 @@ export function SeanceProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsUrl]);
 
-  const send = (msg: ClientMessage): void => {
+  // Stable identity: everything it touches is a ref, so consumers' effects and
+  // callbacks that depend on `send` (or on `dispatch` built from it) don't re-run
+  // on every render.
+  const send = useCallback((msg: ClientMessage): void => {
     // Track displayName for reconnect re-join.
     if (msg.type === "join_room") {
       displayNameRef.current = msg.displayName;
@@ -234,7 +238,7 @@ export function SeanceProvider({
     } else {
       earlySendsRef.current.push(msg);
     }
-  };
+  }, []);
 
   const contextValue: SeanceState = {
     wsUrl,

@@ -3,7 +3,7 @@
 // at the average of all hands, so the group has to cooperate to reach a letter.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent, PointerEvent } from "react";
+import type { FormEvent, PointerEvent } from "react";
 import { usePresence, useRoom, useSharedState } from "@seance/client";
 import { BOARD_TARGETS, REST_POSITION, centroid, targetAt, type Point } from "../board.js";
 import type { OuijaAction, OuijaState } from "../reducer.js";
@@ -37,20 +37,30 @@ const CSS = `
   letter-spacing: .35em; color: var(--accent-green); text-shadow: 0 0 18px rgba(74,222,128,.55); min-height: 1.3em; word-break: break-word; }
 .ouija-message span { display: inline-block; animation: ouija-appear .9s ease-out both; }
 @keyframes ouija-appear { from { opacity: 0; filter: blur(6px); transform: translateY(-6px); } to { opacity: 1; filter: none; transform: none; } }
-.ouija-controls { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.ouija-hint { font-family: var(--font-mono); font-size: .8rem; color: var(--text-muted); }
+.ouija-controls { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.ouija-controls .ouija-btn { min-width: 240px; padding: .8rem 1.4rem; font-size: 1rem; }
+.ouija-hint { font-family: var(--font-mono); font-size: .8rem; color: var(--text-muted); min-height: 1.2em; text-align: center; }
 .ouija-ended { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: .5rem; background: rgba(5,3,10,.72); pointer-events: none; animation: ouija-fade 1.2s ease both; }
 .ouija-ended h2 { margin: 0; font-family: 'Times New Roman', Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.6rem);
   color: #e8d5b0; letter-spacing: .12em; text-shadow: 0 0 20px rgba(192,132,252,.6); }
 .ouija-ended p { margin: 0; color: var(--text-muted); font-family: var(--font-mono); font-size: .85rem; }
 @keyframes ouija-fade { from { opacity: 0; } to { opacity: 1; } }
+.ouija-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .5rem; }
+.ouija-how li { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: .55rem .7rem;
+  font-size: .82rem; color: var(--text-muted); line-height: 1.35; }
+.ouija-how b { color: var(--accent-green); font-family: var(--font-mono); margin-right: .35rem; }
+.ouija-how kbd { font-family: var(--font-mono); background: #2a2a3d; border-radius: 4px; padding: 0 .3rem; color: var(--text-primary); }
 .ouija-error { color: #fb7185; font-family: var(--font-mono); font-size: .8rem; text-align: center; }
 `;
 
 function Ghost({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
   return (
     <g transform={`translate(${x * W} ${y * H})`} style={{ pointerEvents: "none" }}>
+      {/* Hand position is the small dot; the ghost hangs below-right of it like a
+          cursor, so it never hides the letter in the planchette's window. */}
+      <circle r={3} fill={color} />
+      <g transform="translate(24 30)">
       <path
         d="M0 -16 C -11 -16 -13 -6 -13 0 L -13 13 L -8 9 L -4 13 L 0 9 L 4 13 L 8 9 L 13 13 L 13 0 C 13 -6 11 -16 0 -16 Z"
         fill={color}
@@ -58,9 +68,10 @@ function Ghost({ x, y, color, label }: { x: number; y: number; color: string; la
       />
       <circle cx={-4.5} cy={-4} r={2.2} fill="#0d0d0d" />
       <circle cx={4.5} cy={-4} r={2.2} fill="#0d0d0d" />
-      <text y={-24} textAnchor="middle" fontSize={15} fill={color} fontFamily="var(--font-mono)">
+      <text y={30} textAnchor="middle" fontSize={15} fill={color} fontFamily="var(--font-mono)">
         {label}
       </text>
+      </g>
     </g>
   );
 }
@@ -131,22 +142,23 @@ export function OuijaBoard(): JSX.Element {
     [dispatch],
   );
 
-  const leave = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    pending.current = null;
-    setMyHand(null);
-    dispatch({ type: "leave" });
-  }, [dispatch]);
-
-  // Take my hand off the board when I close the tab or leave the room.
+  // Take my hand off the board only when I close the tab or leave the room.
+  // Uses a ref so this effect runs once, not on every render.
+  const dispatchRef = useRef(dispatch);
+  dispatchRef.current = dispatch;
   useEffect(() => {
+    const leave = () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      pending.current = null;
+      dispatchRef.current({ type: "leave" });
+    };
     window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pagehide", leave);
       leave();
     };
-  }, [leave]);
+  }, []);
 
   function onPointerMove(e: PointerEvent<SVGSVGElement>) {
     const svg = svgRef.current;
@@ -165,11 +177,44 @@ export function OuijaBoard(): JSX.Element {
     if (!ended && lit) dispatch({ type: "summon" });
   }
 
-  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
-    if (e.code === "Space") {
+  // Moving the pointer off the board lifts my hand, so an idle hand never
+  // anchors the planchette away from where the active players are steering.
+  function liftHand() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    pending.current = null;
+    setMyHand(null);
+    dispatch({ type: "leave" });
+  }
+
+  // Space summons from anywhere on the page, except while typing a question.
+  const summonRef = useRef(summon);
+  summonRef.current = summon;
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       e.preventDefault();
-      summon();
+      summonRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Clicking the board places my hand exactly there and summons in one go.
+  // The move is sent first; the server processes a room's actions in order,
+  // so the summon sees the updated hand.
+  function onBoardClick(e: PointerEvent<SVGSVGElement>) {
+    onPointerMove(e);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (pending.current) {
+      dispatch({ type: "move", x: pending.current.x, y: pending.current.y });
+      lastSent.current = Date.now();
+      pending.current = null;
     }
+    summon();
   }
 
   function ask(e: FormEvent) {
@@ -183,6 +228,13 @@ export function OuijaBoard(): JSX.Element {
   return (
     <div className="ouija">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      <ol className="ouija-how" aria-label="How to play">
+        <li><b>1</b> Ask the spirits a question</li>
+        <li><b>2</b> Hover over the board to place your hand (move off it to lift). The <i>planchette</i> — the heart-shaped pointer — sits in the middle of all hands</li>
+        <li><b>3</b> When a letter glows, <em>click</em> the board or press <kbd>Space</kbd> to summon it</li>
+        <li><b>4</b> Spell the answer… until the spirit says GOODBYE</li>
+      </ol>
 
       <form className="ouija-ask" onSubmit={ask}>
         <input
@@ -213,15 +265,11 @@ export function OuijaBoard(): JSX.Element {
           className="ouija-board"
           viewBox={`0 0 ${W} ${H}`}
           role="application"
-          aria-label="Spirit board. Move your pointer to guide the planchette, press Space to summon."
+          aria-label="Spirit board. Move your pointer to guide the planchette, click or press Space to summon."
           tabIndex={0}
           onPointerMove={onPointerMove}
-          onPointerDown={(e) => {
-            e.currentTarget.focus();
-            onPointerMove(e);
-          }}
-          onPointerLeave={leave}
-          onKeyDown={onKeyDown}
+          onPointerDown={onBoardClick}
+          onPointerLeave={liftHand}
         >
           <defs>
             <radialGradient id="ouija-wood" cx="50%" cy="45%" r="75%">
@@ -289,10 +337,12 @@ export function OuijaBoard(): JSX.Element {
           {ended
             ? ""
             : lit
-              ? "or press Space"
+              ? "click the board or press Space"
               : present.length === 0
-                ? "move your cursor over the board"
-                : "guide the planchette onto a letter together"}
+                ? "hover over the board to place your hand"
+                : present.length === 1
+                  ? "one hand on the planchette — steer it onto a letter"
+                  : `${present.length} hands on the planchette — steer it onto a letter together`}
         </span>
       </div>
 
