@@ -61,8 +61,10 @@ const CSS = `
 .retro-card .meta { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .5rem;
   font-size: .72rem; color: var(--text-muted); font-family: var(--font-mono); }
 .retro-card .actions { display: flex; gap: .35rem; }
-.retro-link { background: none; border: none; color: var(--text-muted); cursor: pointer; font: inherit; padding: 0; }
-.retro-link:hover { color: var(--text-primary); }
+.retro-link { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); cursor: pointer;
+  font: inherit; font-size: .72rem; padding: .2rem .55rem; border-radius: 999px; transition: border-color .15s, color .15s; }
+.retro-link:hover { border-color: var(--accent-purple); color: #fff; }
+.retro-link.danger:hover { border-color: #fb7185; color: #fb7185; }
 .retro-vote { border: 1px solid var(--border); background: transparent; color: var(--text-muted); border-radius: 999px;
   padding: .2rem .65rem; cursor: pointer; font-family: var(--font-mono); font-size: .75rem; }
 .retro-vote.on { border-color: #fbbf24; color: #fbbf24; background: rgba(251,191,36,.08); }
@@ -145,8 +147,8 @@ function CardView({
         <span>{mine ? "you" : card.authorName}</span>
         {phase === "write" && mine && !editing && (
           <span className="actions">
-            <button className="retro-link" onClick={() => setEditing(true)}>edit</button>
-            <button className="retro-link" onClick={onDelete}>delete</button>
+            <button className="retro-link" onClick={() => setEditing(true)} aria-label="Edit card">✏️ Edit</button>
+            <button className="retro-link danger" onClick={onDelete} aria-label="Delete card">🗑 Delete</button>
           </span>
         )}
         {phase === "vote" && (
