@@ -1,0 +1,270 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold monorepo structure": [
+      {
+        "executionId": "9e8ffee0-0430-4857-99f5-029ea294ffad",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796116543372
+      },
+      {
+        "executionId": "9e8ffee0-0430-4857-99f5-029ea294ffad",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117171247
+      }
+    ],
+    "2.1 Define wire protocol types and shared entity types": [
+      {
+        "executionId": "b19980dd-e18f-4656-a13b-05d9b423c806",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117250591
+      },
+      {
+        "executionId": "b19980dd-e18f-4656-a13b-05d9b423c806",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117327437
+      }
+    ],
+    "2.2 Implement `parseClientMessage`": [
+      {
+        "executionId": "b19980dd-e18f-4656-a13b-05d9b423c806",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117333251
+      },
+      {
+        "executionId": "b19980dd-e18f-4656-a13b-05d9b423c806",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117385867
+      }
+    ],
+    "2. Implement `packages/core` — shared types and protocol": [
+      {
+        "executionId": "b19980dd-e18f-4656-a13b-05d9b423c806",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117385917
+      }
+    ],
+    "3.1 Create Prisma schema and `PrismaService` wrapper": [
+      {
+        "executionId": "0b0cb841-b5c9-4dbc-b44f-0401c3fe6771",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117534286
+      },
+      {
+        "executionId": "0b0cb841-b5c9-4dbc-b44f-0401c3fe6771",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117625792
+      }
+    ],
+    "3.2 Implement `PluginRegistry` and `registerPlugin`": [
+      {
+        "executionId": "0b0cb841-b5c9-4dbc-b44f-0401c3fe6771",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117631368
+      },
+      {
+        "executionId": "0b0cb841-b5c9-4dbc-b44f-0401c3fe6771",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117684104
+      }
+    ],
+    "3. Implement `packages/server` — data layer (Prisma)": [
+      {
+        "executionId": "0b0cb841-b5c9-4dbc-b44f-0401c3fe6771",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117684173
+      }
+    ],
+    "4.1 Implement `ConnectionRegistry`": [
+      {
+        "executionId": "e5a4268e-3d41-4271-b78a-8b8c3d3064f6",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117754951
+      },
+      {
+        "executionId": "e5a4268e-3d41-4271-b78a-8b8c3d3064f6",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117989653
+      }
+    ],
+    "4.2 Implement `PresenceManager`": [
+      {
+        "executionId": "e5a4268e-3d41-4271-b78a-8b8c3d3064f6",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117761262
+      },
+      {
+        "executionId": "e5a4268e-3d41-4271-b78a-8b8c3d3064f6",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117995440
+      }
+    ],
+    "4. Implement `packages/server` — connection and presence": [
+      {
+        "executionId": "e5a4268e-3d41-4271-b78a-8b8c3d3064f6",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796117995491
+      }
+    ],
+    "5.1 Implement `RoomActionQueue`": [
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796118227125
+      },
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796118795136
+      }
+    ],
+    "5.3 Implement display name validation helpers": [
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796118801694
+      },
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796118917332
+      }
+    ],
+    "5.6 Implement `MessageHandler` and the three message-handler functions": [
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796118923112
+      },
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796119674403
+      }
+    ],
+    "5.9 Implement `startServer` and wire all modules": [
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796119680227
+      },
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796119848449
+      }
+    ],
+    "5. Implement `packages/server` — action queue and message handlers": [
+      {
+        "executionId": "34db8da0-aa6a-489d-92d6-a0a4d443276a",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796119848495
+      }
+    ],
+    "7.1 Implement `WebSocketManager` and `SeanceContext`": [
+      {
+        "executionId": "ae32ae97-f44f-4d4d-acff-10cfeda5d9e1",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120345140
+      },
+      {
+        "executionId": "ae32ae97-f44f-4d4d-acff-10cfeda5d9e1",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120579763
+      }
+    ],
+    "7.3 Implement `useRoom`, `usePresence`, and `useSharedState` hooks": [
+      {
+        "executionId": "ae32ae97-f44f-4d4d-acff-10cfeda5d9e1",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120586300
+      },
+      {
+        "executionId": "ae32ae97-f44f-4d4d-acff-10cfeda5d9e1",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120725029
+      }
+    ],
+    "7. Implement `packages/client` — WebSocket manager and context": [
+      {
+        "executionId": "ae32ae97-f44f-4d4d-acff-10cfeda5d9e1",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120725104
+      }
+    ],
+    "8.1 Implement `ThemeProvider`, `RoomLobby`, and `PresencePanel`": [
+      {
+        "executionId": "43c0df79-9a33-4241-bade-1b7c910b1fa5",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120880218
+      },
+      {
+        "executionId": "43c0df79-9a33-4241-bade-1b7c910b1fa5",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121224987
+      }
+    ],
+    "8.2 Implement `registerClientPlugin`": [
+      {
+        "executionId": "43c0df79-9a33-4241-bade-1b7c910b1fa5",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796120886566
+      },
+      {
+        "executionId": "43c0df79-9a33-4241-bade-1b7c910b1fa5",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121231240
+      }
+    ],
+    "8. Implement `packages/client` — UI components and plugin registration": [
+      {
+        "executionId": "43c0df79-9a33-4241-bade-1b7c910b1fa5",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121231305
+      }
+    ],
+    "9.1 Create landing page (`/`)": [
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121323386
+      },
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121566336
+      }
+    ],
+    "9.2 Create room page (`/room/[id]`)": [
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121330110
+      },
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121572966
+      }
+    ],
+    "9.3 Wire workspace dependencies and environment": [
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121335995
+      },
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121580080
+      }
+    ],
+    "9. Implement `apps/web` — Next.js host application": [
+      {
+        "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
+        "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
+        "timestamp": 1796121580141
+      }
+    ]
+  }
+}
