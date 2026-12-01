@@ -18,7 +18,7 @@ import {
 } from "../reducer.js";
 
 const PHASE_INFO: Record<Phase, { label: string; help: string }> = {
-  write: { label: "Write", help: "Add cards in secret — others only see ghosts until the reveal." },
+  write: { label: "Write", help: "Add cards in secret — everyone else sees them as 👻 hidden cards until the reveal." },
   reveal: { label: "Reveal", help: "Every card is unmasked. Read them together." },
   vote: { label: "Vote", help: `Light up to ${MAX_VOTES} candles on the cards that matter most.` },
   discuss: { label: "Discuss", help: "Talk through the most-voted cards first." },
@@ -27,9 +27,9 @@ const PHASE_INFO: Record<Phase, { label: string; help: string }> = {
 const CSS = `
 .retro { display: flex; flex-direction: column; gap: 1rem; }
 .retro-phases { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.retro-steps { display: flex; gap: .35rem; flex: 1; min-width: 280px; }
-.retro-step { flex: 1; text-align: center; padding: .45rem .5rem; border-radius: var(--radius); font-family: var(--font-mono);
-  font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; background: var(--bg-elevated); color: var(--text-muted);
+.retro-steps { display: flex; gap: .35rem; flex: 1 1 340px; }
+.retro-step { flex: 1; text-align: center; white-space: nowrap; padding: .45rem .4rem; border-radius: var(--radius); font-family: var(--font-mono);
+  font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; background: var(--bg-elevated); color: var(--text-muted);
   border: 1px solid var(--border); }
 .retro-step.done { color: var(--accent-green); }
 .retro-step.now { color: #fff; background: var(--accent-purple); border-color: var(--accent-purple); box-shadow: 0 0 18px var(--accent-purple-glow); }
@@ -41,7 +41,7 @@ const CSS = `
 .retro-help { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
   color: var(--text-muted); font-size: .9rem; }
 .retro-candles { font-family: var(--font-mono); color: #fbbf24; }
-.retro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; align-items: start; }
+.retro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; align-items: start; }
 .retro-col { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: .85rem; display: flex;
   flex-direction: column; gap: .6rem; min-height: 220px; }
 .retro-col h3 { margin: 0; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: baseline; }
@@ -103,7 +103,7 @@ function CardView({
   if (phase === "write" && !mine) {
     return (
       <div className="retro-ghost" aria-label={`Hidden card by ${card.authorName}`}>
-        👻 {card.authorName} is writing…
+        👻 hidden card from {card.authorName}
         <div className="bar" style={{ width: "90%" }} />
         <div className="bar" style={{ width: "60%" }} />
       </div>
