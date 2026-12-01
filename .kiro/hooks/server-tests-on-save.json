@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Server tests on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @seance/server test"
+      },
+      "description": "Runs the server unit tests whenever a server source file is saved, so protocol, presence and reducer regressions are caught immediately.",
+      "matcher": "packages/server/src/.*\\.ts$",
+      "enabled": true
+    }
+  ]
+}
