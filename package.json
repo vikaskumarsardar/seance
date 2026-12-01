@@ -1,0 +1,20 @@
+{
+  "name": "seance",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n core,client,server,web -c magenta,blue,green,cyan \"pnpm --filter @seance/core dev\" \"pnpm --filter @seance/client dev\" \"pnpm --filter @seance/server dev\" \"pnpm --filter @seance/web dev\"",
+    "db:migrate": "pnpm --filter @seance/server db:migrate",
+    "build": "pnpm --filter @seance/core build && pnpm --filter @seance/server build && pnpm --filter @seance/client build && pnpm --filter @seance/web build",
+    "test": "pnpm --recursive run test",
+    "predev": "pnpm --filter @seance/core build && pnpm --filter @seance/client build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,433 @@
+// packages/server — MessageHandler
+// Requirements: 2.1–2.6, 3.1–3.8, 4.1–4.5, 5.1–5.3, 6.1–6.5, 7.3, 9.3, 9.6, 10.1–10.4
+
+import WebSocket from "ws";
+import {
+  parseClientMessage,
+  ParseError,
+  type ServerMessage,
+  type Participant,
+} from "@seance/core";
+import type { PrismaService } from "./prismaService.js";
+import { getPlugin } from "./pluginRegistry.js";
+import type { ConnectionRegistry } from "./connectionRegistry.js";
+import type { PresenceManager } from "./presenceManager.js";
+import type { RoomActionQueue } from "./roomActionQueue.js";
+import { isBlank, isOverLength } from "./validation.js";
+
+export interface MessageHandlerDeps {
+  prisma: PrismaService;
+  connections: ConnectionRegistry;
+  presence: PresenceManager;
+  queue: RoomActionQueue;
+}
+
+/** Maximum allowed byte length for an incoming WebSocket message. */
+const MAX_MESSAGE_BYTES = 65_536;
+
+function getOrigin(): string {
+  return process.env.PUBLIC_ORIGIN ?? "http://localhost:3000";
+}
+
+export class MessageHandler {
+  constructor(private deps: MessageHandlerDeps) {}
+
+  // ---------------------------------------------------------------------------
+  // Public interface
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Entry point for every incoming WebSocket text frame.
+   * Performs a size guard, parses the message, then routes to the appropriate
+   * handler function.
+   */
+  handleMessage(ws: WebSocket, raw: string): void {
+    // 1. Size guard (Requirements: 9.6)
+    if (Buffer.byteLength(raw, "utf8") > MAX_MESSAGE_BYTES) {
+      this.send(ws, { type: "error", message: "Message too large" });
+      return;
+    }
+
+    // 2. Parse (Requirements: 9.3, 9.4)
+    let msg;
+    try {
+      msg = parseClientMessage(raw);
+    } catch (err) {
+      if (err instanceof ParseError) {
+        this.send(ws, { type: "error", message: "Invalid message format" });
+      } else {
+        this.send(ws, { type: "error", message: "Invalid message format" });
+      }
+      return;
+    }
+
+    // 3. Route
+    switch (msg.type) {
+      case "create_room":
+        this.createRoomHandler(ws, msg);
+        break;
+      case "join_room":
+        this.joinRoomHandler(ws, msg);
+        break;
+      case "dispatch_action":
+        this.dispatchActionHandler(ws, msg);
+        break;
+    }
+  }
+
+  /**
+   * Called when a WebSocket connection closes.
+   * Starts a grace-period timer only when the closing socket is still the
+   * active socket for that participant (guards against stale close events
+   * after a reconnect has already swapped the socket).
+   */
+  handleClose(ws: WebSocket): void {
+    const { connections, presence } = this.deps;
+
+    // 1. Retrieve metadata for this socket.
+    const meta = connections.getParticipantMeta(ws);
+    if (!meta) return; // Not registered or already cleaned up.
+
+    // 2. Check whether another socket has since become the active socket for
+    //    this participantId (i.e. a reconnect already happened).
+    const roomSockets = connections.getRoomSockets(meta.roomId);
+    const hasNewerSocket = Array.from(roomSockets).some(
+      (s) =>
+        s !== ws &&
+        connections.getParticipantMeta(s)?.participantId === meta.participantId
+    );
+
+    if (hasNewerSocket) {
+      // The participant reconnected; just clean up this stale socket entry.
+      connections.unregister(ws);
+      return;
+    }
+
+    // 3. This is the participant's current (and only) socket — start grace timer.
+    connections.unregister(ws);
+    presence.removeWithGrace(
+      meta.roomId,
+      meta.participantId,
+      (roomId, _participantId) => {
+        // Grace period expired — broadcast updated presence list.
+        this.broadcast(roomId, {
+          type: "presence_updated",
+          presenceList: presence.getPresenceList(roomId),
+        });
+      }
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Message handlers
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Handles `create_room` messages.
+   * Requirements: 2.1–2.6, 5.1
+   */
+  private async createRoomHandler(
+    ws: WebSocket,
+    msg: { type: "create_room"; appType: string }
+  ): Promise<void> {
+    const { prisma } = this.deps;
+
+    // 1. Plugin must be registered.
+    const plugin = getPlugin(msg.appType);
+    if (!plugin) {
+      this.send(ws, { type: "error", message: "Unknown app type" });
+      return;
+    }
+
+    // 2. Generate a new room ID.
+    const roomId = crypto.randomUUID();
+    const joinLink = `${getOrigin()}/room/${roomId}`;
+
+    // 3. Persist the new room with the plugin's initial state.
+    try {
+      await prisma.createRoom(roomId, msg.appType, plugin.initialState);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Database error during room creation";
+      this.send(ws, { type: "error", message });
+      return;
+    }
+
+    // 4. Confirm to the requesting client.
+    this.send(ws, {
+      type: "room_created",
+      roomId,
+      appType: msg.appType,
+      joinLink,
+    });
+  }
+
+  /**
+   * Handles `join_room` messages.
+   * Requirements: 3.1–3.8, 4.1, 4.5, 5.2
+   */
+  private async joinRoomHandler(
+    ws: WebSocket,
+    msg: {
+      type: "join_room";
+      roomId: string;
+      displayName: string;
+      participantId?: string;
+    }
+  ): Promise<void> {
+    const { prisma, connections, presence } = this.deps;
+
+    // 1. Room must exist.
+    let room;
+    try {
+      room = await prisma.getRoom(msg.roomId);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Database error while loading room";
+      this.send(ws, { type: "error", message });
+      return;
+    }
+
+    if (!room) {
+      this.send(ws, { type: "error", message: "Room not found" });
+      return;
+    }
+
+    // 2. Display name validation.
+    if (isBlank(msg.displayName)) {
+      this.send(ws, { type: "error", message: "Display name is required" });
+      return;
+    }
+    if (isOverLength(msg.displayName)) {
+      this.send(ws, {
+        type: "error",
+        message: "Display name must be 32 characters or fewer",
+      });
+      return;
+    }
+
+    const joinLink = `${getOrigin()}/room/${msg.roomId}`;
+    let participantId: string;
+
+    // 3. Reconnect path — participantId was supplied.
+    if (msg.participantId) {
+      const updatedParticipant: Participant = {
+        participantId: msg.participantId,
+        displayName: msg.displayName,
+        joinedAt: new Date().toISOString(),
+      };
+
+      const existing = presence.replaceConnection(
+        msg.roomId,
+        msg.participantId,
+        updatedParticipant
+      );
+
+      if (existing) {
+        participantId = msg.participantId;
+
+        // a. Find and evict the old socket for this participant (if different).
+        for (const sock of connections.getRoomSockets(msg.roomId)) {
+          const sockMeta = connections.getParticipantMeta(sock);
+          if (sockMeta?.participantId === participantId && sock !== ws) {
+            connections.unregister(sock);
+            // terminate() may not exist on all WebSocket implementations (e.g. test fakes).
+            if (typeof (sock as unknown as { terminate?: () => void }).terminate === "function") {
+              (sock as unknown as { terminate: () => void }).terminate();
+            }
+          }
+        }
+
+        // b. Cancel any pending grace timer.
+        presence.cancelGrace(msg.roomId, participantId);
+
+        // c. Register the new socket.
+        connections.register(ws, participantId, msg.roomId);
+
+        // d. Send room_joined and broadcast presence_updated.
+        this.send(ws, {
+          type: "room_joined",
+          roomId: msg.roomId,
+          appType: room.appType,
+          joinLink,
+          participantId,
+          presenceList: presence.getPresenceList(msg.roomId),
+          state: room.state,
+        });
+
+        this.broadcastExcept(msg.roomId, ws, {
+          type: "presence_updated",
+          presenceList: presence.getPresenceList(msg.roomId),
+        });
+
+        return;
+      }
+      // participantId supplied but not found in presence — fall through to new join.
+    }
+
+    // 4. Name collision check (only for brand-new joins).
+    const existingParticipants = presence.getPresenceList(msg.roomId);
+    const nameTaken = existingParticipants.some(
+      (p) =>
+        p.displayName === msg.displayName &&
+        p.participantId !== msg.participantId
+    );
+    if (nameTaken) {
+      this.send(ws, { type: "error", message: "Display name already taken" });
+      return;
+    }
+
+    // 5. New join — issue a fresh participantId.
+    participantId = crypto.randomUUID();
+    const participant: Participant = {
+      participantId,
+      displayName: msg.displayName,
+      joinedAt: new Date().toISOString(),
+    };
+    presence.addParticipant(msg.roomId, participant);
+    connections.register(ws, participantId, msg.roomId);
+
+    // 6. Send room_joined to the new participant.
+    this.send(ws, {
+      type: "room_joined",
+      roomId: msg.roomId,
+      appType: room.appType,
+      joinLink,
+      participantId,
+      presenceList: presence.getPresenceList(msg.roomId),
+      state: room.state,
+    });
+
+    // 7. Broadcast presence_updated to everyone else in the room.
+    this.broadcastExcept(msg.roomId, ws, {
+      type: "presence_updated",
+      presenceList: presence.getPresenceList(msg.roomId),
+    });
+  }
+
+  /**
+   * Handles `dispatch_action` messages.
+   * Requirements: 6.1–6.5, 7.3, 10.3–10.4
+   */
+  private dispatchActionHandler(
+    ws: WebSocket,
+    msg: { type: "dispatch_action"; roomId: string; action: unknown }
+  ): void {
+    const { prisma, connections, presence, queue } = this.deps;
+
+    // 1. The sender must be registered in a room.
+    const participantMeta = connections.getParticipantMeta(ws);
+    if (!participantMeta) {
+      this.send(ws, { type: "error", message: "Not in a room" });
+      return;
+    }
+
+    // Only allow dispatching into the room this socket actually joined.
+    if (participantMeta.roomId !== msg.roomId) {
+      this.send(ws, { type: "error", message: "Not in this room" });
+      return;
+    }
+
+    // Capture the participant snapshot for use inside the queue task.
+    const presenceList = presence.getPresenceList(msg.roomId);
+    const participant = presenceList.find(
+      (p) => p.participantId === participantMeta.participantId
+    );
+
+    // 2. Enqueue the task so actions for this room run serially.
+    queue.enqueue(msg.roomId, async () => {
+      // a. Load the current room state from DB.
+      let room;
+      try {
+        room = await prisma.getRoom(msg.roomId);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Database error while loading room";
+        this.send(ws, { type: "error", message });
+        return;
+      }
+
+      if (!room) {
+        this.send(ws, { type: "error", message: "Room not found" });
+        return;
+      }
+
+      // b. Plugin must be registered.
+      const plugin = getPlugin(room.appType);
+      if (!plugin) {
+        this.send(ws, {
+          type: "error",
+          message: "No plugin registered for this app type",
+        });
+        return;
+      }
+
+      // Build a Participant object — fall back to a minimal record if not found
+      // in the current presence list (e.g. very rapid disconnect).
+      const dispatchingParticipant: Participant = participant ?? {
+        participantId: participantMeta.participantId,
+        displayName: "",
+        joinedAt: new Date().toISOString(),
+      };
+
+      // c. Run the reducer; isolate errors (Requirements: 6.3, 10.4).
+      let newState: unknown;
+      try {
+        newState = plugin.reducer(room.state, msg.action, dispatchingParticipant);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Unknown reducer error";
+        this.send(ws, { type: "error", message: `Plugin error: ${message}` });
+        return; // State unchanged, nothing broadcast.
+      }
+
+      // d. Persist before broadcast (Requirements: 6.2, 10.3).
+      try {
+        await prisma.updateRoomState(msg.roomId, newState);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Database error during state update";
+        this.send(ws, { type: "error", message: "State persistence failed" });
+        return; // No broadcast on DB failure (Requirement: 10.4).
+      }
+
+      // e. Broadcast state_updated to ALL participants in the room.
+      this.broadcast(msg.roomId, {
+        type: "state_updated",
+        state: newState,
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Private helpers
+  // ---------------------------------------------------------------------------
+
+  /** Serialises and sends a ServerMessage to a single socket.
+   *  Silently drops the send if the socket is in CLOSING or CLOSED state. */
+  private send(ws: WebSocket, msg: ServerMessage): void {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(msg));
+    }
+  }
+
+  /** Sends a ServerMessage to every socket currently in a room. */
+  private broadcast(roomId: string, msg: ServerMessage): void {
+    for (const sock of this.deps.connections.getRoomSockets(roomId)) {
+      this.send(sock, msg);
+    }
+  }
+
+  /** Sends a ServerMessage to every socket in a room except the excluded one. */
+  private broadcastExcept(
+    roomId: string,
+    exclude: WebSocket,
+    msg: ServerMessage
+  ): void {
+    for (const sock of this.deps.connections.getRoomSockets(roomId)) {
+      if (sock !== exclude) {
+        this.send(sock, msg);
+      }
+    }
+  }
+}

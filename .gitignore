@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+out/
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Prisma generated client
+packages/server/node_modules/.prisma/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# pnpm
+.pnpm-store/
+
+# Misc
+.DS_Store
+*.log

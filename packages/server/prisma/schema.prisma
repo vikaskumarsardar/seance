@@ -1,0 +1,18 @@
+// packages/server/prisma/schema.prisma
+// Requirements: 10.1
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Room {
+  id        String   @id @default(uuid())
+  appType   String
+  state     Json     @default("{}")
+  createdAt DateTime @default(now())
+}
