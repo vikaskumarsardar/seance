@@ -51,6 +51,9 @@ const CSS = `
   font-size: .82rem; color: var(--text-muted); line-height: 1.35; }
 .ouija-how b { color: var(--accent-green); font-family: var(--font-mono); margin-right: .35rem; }
 .ouija-how kbd { font-family: var(--font-mono); background: #2a2a3d; border-radius: 4px; padding: 0 .3rem; color: var(--text-primary); }
+.ouija-lift { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 999px;
+  padding: .25rem .8rem; font-family: var(--font-mono); font-size: .75rem; cursor: pointer; }
+.ouija-lift:hover { color: var(--text-primary); border-color: var(--accent-purple); }
 .ouija-error { color: #fb7185; font-family: var(--font-mono); font-size: .8rem; text-align: center; }
 `;
 
@@ -160,25 +163,45 @@ export function OuijaBoard(): JSX.Element {
     };
   }, []);
 
-  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+  /** Pointer position in normalised board coordinates, or null. */
+  function toBoardPoint(e: PointerEvent<SVGSVGElement>): Point | null {
     const svg = svgRef.current;
     const ctm = svg?.getScreenCTM();
-    if (!svg || !ctm) return;
+    if (!svg || !ctm) return null;
     const pt = svg.createSVGPoint();
     pt.x = e.clientX;
     pt.y = e.clientY;
     const local = pt.matrixTransform(ctm.inverse());
-    const p = { x: Math.min(1, Math.max(0, local.x / W)), y: Math.min(1, Math.max(0, local.y / H)) };
+    return { x: Math.min(1, Math.max(0, local.x / W)), y: Math.min(1, Math.max(0, local.y / H)) };
+  }
+
+  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+    const p = toBoardPoint(e);
+    if (!p) return;
     setMyHand(p);
     sendMove(p);
+  }
+
+  /** Send my latest position now instead of waiting for the throttle. */
+  function flushMove(p: Point) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    pending.current = null;
+    lastSent.current = Date.now();
+    dispatch({ type: "move", x: p.x, y: p.y });
   }
 
   function summon() {
     if (!ended && lit) dispatch({ type: "summon" });
   }
 
-  // Moving the pointer off the board lifts my hand, so an idle hand never
-  // anchors the planchette away from where the active players are steering.
+  // A mouse leaving the board lifts my hand, so an idle hand never anchors the
+  // planchette. On touch screens the finger always "leaves" when lifted, so the
+  // hand stays where it was placed until the player lifts it explicitly.
+  function onPointerLeave(e: PointerEvent<SVGSVGElement>) {
+    if (e.pointerType === "mouse") liftHand();
+  }
+
   function liftHand() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -202,19 +225,20 @@ export function OuijaBoard(): JSX.Element {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Clicking the board places my hand exactly there and summons in one go.
-  // The move is sent first; the server processes a room's actions in order,
-  // so the summon sees the updated hand.
-  function onBoardClick(e: PointerEvent<SVGSVGElement>) {
-    onPointerMove(e);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (pending.current) {
-      dispatch({ type: "move", x: pending.current.x, y: pending.current.y });
-      lastSent.current = Date.now();
-      pending.current = null;
-    }
-    summon();
+  // Mouse: a click places my hand exactly there and summons in one go.
+  // Touch: a tap or drag only places my hand; the Summon button summons.
+  // The move is sent before the summon, and the server processes a room's
+  // actions in order, so the summon sees the updated hand.
+  function onBoardPointerDown(e: PointerEvent<SVGSVGElement>) {
+    const p = toBoardPoint(e);
+    if (!p) return;
+    setMyHand(p);
+    flushMove(p);
+    if (e.pointerType !== "mouse" || ended) return;
+    // Decide with the new position, not the one from the last render.
+    const others = present.filter((h) => h.id !== participantId);
+    const target = targetAt(centroid([...others, p]) ?? REST_POSITION);
+    if (target) dispatch({ type: "summon" });
   }
 
   function ask(e: FormEvent) {
@@ -231,8 +255,8 @@ export function OuijaBoard(): JSX.Element {
 
       <ol className="ouija-how" aria-label="How to play">
         <li><b>1</b> Ask the spirits a question</li>
-        <li><b>2</b> Hover over the board to place your hand (move off it to lift). The <i>planchette</i> — the heart-shaped pointer — sits in the middle of all hands</li>
-        <li><b>3</b> When a letter glows, <em>click</em> the board or press <kbd>Space</kbd> to summon it</li>
+        <li><b>2</b> Hover over the board (or drag your finger on a phone) to place your hand. The <i>planchette</i> — the heart-shaped pointer — sits in the middle of everyone's hands</li>
+        <li><b>3</b> When a letter glows, <em>click</em> the board, press <kbd>Space</kbd> or tap <em>Summon</em></li>
         <li><b>4</b> Spell the answer… until the spirit says GOODBYE</li>
       </ol>
 
@@ -268,8 +292,8 @@ export function OuijaBoard(): JSX.Element {
           aria-label="Spirit board. Move your pointer to guide the planchette, click or press Space to summon."
           tabIndex={0}
           onPointerMove={onPointerMove}
-          onPointerDown={onBoardClick}
-          onPointerLeave={liftHand}
+          onPointerDown={onBoardPointerDown}
+          onPointerLeave={onPointerLeave}
         >
           <defs>
             <radialGradient id="ouija-wood" cx="50%" cy="45%" r="75%">
@@ -337,13 +361,18 @@ export function OuijaBoard(): JSX.Element {
           {ended
             ? ""
             : lit
-              ? "click the board or press Space"
+              ? "click the board, press Space or tap Summon"
               : present.length === 0
-                ? "hover over the board to place your hand"
+                ? "hover over the board (or drag your finger) to place your hand"
                 : present.length === 1
                   ? "one hand on the planchette — steer it onto a letter"
                   : `${present.length} hands on the planchette — steer it onto a letter together`}
         </span>
+        {myHand && (
+          <button className="ouija-lift" type="button" onClick={liftHand}>
+            ✋ lift my hand
+          </button>
+        )}
       </div>
 
       {error && (
