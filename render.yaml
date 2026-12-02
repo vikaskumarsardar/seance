@@ -1,0 +1,31 @@
+# Render Blueprint: two game servers from the same repo, one app each.
+# Database: any Postgres (e.g. Neon). Set DATABASE_URL and PUBLIC_ORIGIN in the
+# Render dashboard when the blueprint asks; they are not stored in git.
+services:
+  - type: web
+    name: seance-ouija-server
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SEANCE_APPS
+        value: ouija
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
+
+  - type: web
+    name: seance-retro-server
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SEANCE_APPS
+        value: haunted-retro
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false

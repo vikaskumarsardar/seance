@@ -79,7 +79,7 @@ browser ──dispatch(action)──► server: room → appType → app.reducer
 
 ## Deploy (one app per deployment)
 
-The repo ships ready-to-use configs: a root `Dockerfile` + `railway.json` for the server and `packages/host/vercel.json` for the site.
+The repo ships ready-to-use configs: a root `Dockerfile` (with `render.yaml` for Render or `railway.json` for Railway) for the servers and `packages/host/vercel.json` for the site. Any Postgres works, e.g. Neon's free tier.
 
 | Part | Where | Settings |
 |---|---|---|
