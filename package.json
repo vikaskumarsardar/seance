@@ -12,10 +12,13 @@
     "build": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/server build && pnpm --filter @seance/host build",
     "test": "pnpm --recursive run test",
     "predev": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build",
-    "new-app": "node scripts/new-app.mjs"
+    "new-app": "node scripts/new-app.mjs",
+    "build:server": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/server build",
+    "build:host": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/host build"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
     "typescript": "^5.3.3"
-  }
+  },
+  "packageManager": "pnpm@10.28.2"
 }

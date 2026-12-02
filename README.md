@@ -79,12 +79,14 @@ browser ──dispatch(action)──► server: room → appType → app.reducer
 
 ## Deploy (one app per deployment)
 
+The repo ships ready-to-use configs: a root `Dockerfile` + `railway.json` for the server and `packages/host/vercel.json` for the site.
+
 | Part | Where | Settings |
 |---|---|---|
-| Server + Postgres | Railway (or any Node host) | `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN` (the site's URL), `SEANCE_APPS=ouija`. Run `pnpm db:deploy` once. |
-| Site | Vercel (root `packages/host`) | `NEXT_PUBLIC_WS_URL` (the server's `wss://` URL), `SEANCE_APPS=ouija` |
+| Server | Railway service from this repo (uses the root `Dockerfile`; runs migrations on start; health check `/health`) | `DATABASE_URL` (from a Railway Postgres), `PUBLIC_ORIGIN` = the site's URL, `SEANCE_APPS=ouija` |
+| Site | Vercel project from this repo, **Root Directory `packages/host`** | `NEXT_PUBLIC_WS_URL` = `wss://<server domain>`, `SEANCE_APPS=ouija` |
 
-Repeat with `SEANCE_APPS=haunted-retro` for the second app. The server answers `GET /health` for health checks.
+Repeat with `SEANCE_APPS=haunted-retro` for the second app: a second Railway service (it can share the same Postgres) and a second Vercel project.
 
 ## Scripts
 
@@ -94,6 +96,7 @@ Repeat with `SEANCE_APPS=haunted-retro` for the second app. The server answers `
 | `pnpm new-app <name> "Title"` | Scaffolds `apps/<name>` from the template and wires it in |
 | `pnpm test` | Unit tests (Vitest): protocol, presence, queue, app selection, and each app's reducer |
 | `pnpm build` | Production build of every package |
+| `pnpm build:server` / `pnpm build:host` | Build just what the server or the site needs (used by Docker / Vercel) |
 | `pnpm db:migrate` | Applies Prisma migrations locally |
 
 ## Built with Kiro
