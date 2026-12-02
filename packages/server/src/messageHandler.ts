@@ -26,7 +26,9 @@ export interface MessageHandlerDeps {
 const MAX_MESSAGE_BYTES = 65_536;
 
 function getOrigin(): string {
-  return process.env.PUBLIC_ORIGIN ?? "http://localhost:3000";
+  // Optional. When unset, invite links are relative ("/room/<id>") and the
+  // browser resolves them against the site it is on.
+  return (process.env.PUBLIC_ORIGIN ?? "").replace(/\/+$/, "");
 }
 
 export class MessageHandler {

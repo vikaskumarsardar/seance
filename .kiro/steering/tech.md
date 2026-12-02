@@ -28,7 +28,7 @@ pnpm new-app <name> "Title"   # scaffold a new app from templates/app
 |---|---|---|
 | `DATABASE_URL` | server | `postgresql://seance:seance@localhost:5433/seance` |
 | `PORT` | server | `3001` |
-| `PUBLIC_ORIGIN` | server | `http://localhost:3000` |
+| `PUBLIC_ORIGIN` | server (optional) | unset → relative invite links |
 | `NEXT_PUBLIC_WS_URL` | host | `ws://localhost:3001` |
 | `SEANCE_APPS` | server + host | unset = every installed app; `ouija` = one-app deployment |
 

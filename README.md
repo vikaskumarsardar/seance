@@ -83,7 +83,7 @@ The repo ships ready-to-use configs: a root `Dockerfile` (with `render.yaml` for
 
 | Part | Where | Settings |
 |---|---|---|
-| Server | Railway service from this repo (uses the root `Dockerfile`; runs migrations on start; health check `/health`) | `DATABASE_URL` (from a Railway Postgres), `PUBLIC_ORIGIN` = the site's URL, `SEANCE_APPS=ouija` |
+| Server | Render (`render.yaml` blueprint) or Railway, from this repo (root `Dockerfile`; runs migrations on start; health check `/health`) | `DATABASE_URL`, `SEANCE_APPS=ouija` |
 | Site | Vercel project from this repo, **Root Directory `packages/host`** | `NEXT_PUBLIC_WS_URL` = `wss://<server domain>`, `SEANCE_APPS=ouija` |
 
 Repeat with `SEANCE_APPS=haunted-retro` for the second app: a second Railway service (it can share the same Postgres) and a second Vercel project.

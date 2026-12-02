@@ -46,7 +46,8 @@ export default function RoomPage({ params }: { params: { id: string } }) {
   }
 
   function handleCopy() {
-    const link = joinLink ?? window.location.href;
+    // joinLink may be relative ("/room/<id>"); resolve it against this site.
+    const link = joinLink ? new URL(joinLink, window.location.origin).href : window.location.href;
     navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

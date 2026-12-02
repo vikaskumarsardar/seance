@@ -174,7 +174,26 @@ describe("MessageHandler", () => {
       expect(msg.roomId).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
       );
-      expect(msg.joinLink).toBe(`http://localhost:3000/room/${msg.roomId}`);
+      // PUBLIC_ORIGIN unset in tests → relative link the browser resolves.
+      expect(msg.joinLink).toBe(`/room/${msg.roomId}`);
+    });
+
+    it("prefixes joinLink with PUBLIC_ORIGIN when it is set", async () => {
+      vi.spyOn(pluginRegistry, "getPlugin").mockReturnValue(
+        COUNTER_PLUGIN as PluginDefinition<unknown, unknown>
+      );
+      const prev = process.env.PUBLIC_ORIGIN;
+      process.env.PUBLIC_ORIGIN = "https://seance.example/";
+      try {
+        const ws = makeWs();
+        handler.handleMessage(ws, JSON.stringify({ type: "create_room", appType: "counter" }));
+        await new Promise((r) => setTimeout(r, 50));
+        const msg = (parseSent(ws) as Array<Record<string, unknown>>)[0];
+        expect(msg.joinLink).toBe(`https://seance.example/room/${msg.roomId}`);
+      } finally {
+        if (prev === undefined) delete process.env.PUBLIC_ORIGIN;
+        else process.env.PUBLIC_ORIGIN = prev;
+      }
     });
 
     it("persists the plugin's initial state to the DB", async () => {
