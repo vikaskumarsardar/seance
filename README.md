@@ -9,6 +9,12 @@ Built for **Kiroween 2026**, Skeleton Crew category, with [Kiro](https://kiro.de
 | 🔮 **Ouija** | A party game. Everyone's cursor is a ghost hand, and the planchette sits in the middle of all hands, so the group has to steer together to spell the spirit's answer. | [`apps/ouija`](apps/ouija) |
 | 🎃 **Haunted Retro** | A team tool. Write retro cards in secret, reveal them together, vote with candles, discuss the top items and export a summary. | [`apps/haunted-retro`](apps/haunted-retro) |
 
+**Try them live** (one app per deployment, as the template intends):
+- 🔮 **Ouija:** https://seance-mu.vercel.app
+- 🎃 **Haunted Retro:** https://seance-zed3.vercel.app
+
+> The game servers run on Render's free tier and sleep when idle, so the **first "Create room" can take 30–60 seconds** while the server wakes up. After that everything is instant. Open the invite link in a second window (or send it to a friend) to see the real-time sync.
+
 Each app is about 500–600 lines, mostly its UI and styling, and contains **no networking, persistence or presence code**. Adding an app to the skeleton is one generated folder plus one registry entry on the server and one in the site.
 
 ## Use this template
