@@ -71,7 +71,7 @@ This feature improves the developer experience of the Séance skeleton in four a
 
 #### Acceptance Criteria
 
-1. THE Ouija_App plugin SHALL declare `ephemeralActions` equal to `["move", "leave"]`.
+1. THE Ouija_App plugin SHALL declare `ephemeralActions` equal to `["move"]` (see review note in tasks.md).
 2. THE Ouija_App plugin SHALL leave every action type other than `move` and `leave` as a Persisted_Action.
 
 ### Requirement 5: Server tests for ephemeral actions

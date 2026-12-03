@@ -21,4 +21,7 @@ export const ouijaPlugin: PluginDefinition<OuijaState, OuijaAction> = {
   appType: OUIJA_APP_TYPE,
   initialState: initialOuijaState,
   reducer: (state, action, participant) => ouijaReducer(state, action, participant),
+  // Cursor moves are high-frequency and need no durability. "leave" stays
+  // persisted so departed players' hands never come back from the database.
+  ephemeralActions: ["move"],
 };

@@ -13,6 +13,7 @@
     "test": "pnpm --recursive run test",
     "predev": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build",
     "new-app": "node scripts/new-app.mjs",
+    "remove-app": "node scripts/remove-app.mjs",
     "build:server": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/server build",
     "build:host": "pnpm --filter @seance/core build && pnpm --filter @seance/client build && pnpm --filter \"./apps/*\" build && pnpm --filter @seance/host build"
   },

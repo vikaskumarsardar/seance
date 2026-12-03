@@ -23,6 +23,22 @@ export interface PluginDefinition<S, A> {
   appType: string;
   initialState: S;
   reducer: (state: S, action: A, participant: Participant) => S;
+  /** Action `type` values that update shared state live without a database write. */
+  ephemeralActions?: string[];
+}
+
+/**
+ * Classifies an action as ephemeral (true) or persisted (false) for a plugin.
+ * Pure function.
+ */
+export function isEphemeralAction(
+  plugin: Pick<PluginDefinition<unknown, unknown>, "ephemeralActions">,
+  action: unknown,
+): boolean {
+  if (!plugin.ephemeralActions || plugin.ephemeralActions.length === 0) return false;
+  if (typeof action !== "object" || action === null) return false;
+  const type = (action as Record<string, unknown>).type;
+  return typeof type === "string" && plugin.ephemeralActions.includes(type);
 }
 
 /** How an app presents itself on the landing page. */

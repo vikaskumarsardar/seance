@@ -1,5 +1,7 @@
 # 👻 Séance
 
+[![CI](https://github.com/vikaskumarsardar/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/vikaskumarsardar/seance/actions/workflows/ci.yml)
+
 **A starter template for real-time multiplayer web apps.** Rooms, invite links, live presence and server-authoritative shared state are already built. You write only your app's **rules** (a pure reducer) and its **screen** (a React component).
 
 Built for **Kiroween 2026**, Skeleton Crew category, with [Kiro](https://kiro.dev). Two very different apps prove the skeleton:
@@ -42,7 +44,7 @@ Open http://localhost:3000, click **Create room**, and open the invite link in a
 | `apps/haunted-chess/src/client/App.tsx` | The screen. Read `state`, call `dispatch(action)`. |
 | `apps/haunted-chess/src/index.ts` | Title, emoji and tagline. |
 
-Delete `apps/ouija` and `apps/haunted-retro` (and their lines in `packages/server/src/apps.ts` and `packages/host/plugins/register.tsx`) if you don't want the demos.
+Don't want the demos? `pnpm remove-app ouija` and `pnpm remove-app haunted-retro` remove them and all their wiring (see [Start your own app](#start-your-own-app)).
 
 ### Try the demo apps
 
@@ -50,6 +52,36 @@ Delete `apps/ouija` and `apps/haunted-retro` (and their lines in `packages/serve
 pnpm dev                       # every app, as a gallery
 SEANCE_APPS=ouija pnpm dev     # just Ouija
 ```
+
+## Start your own app
+
+1. Click **Use this template** on GitHub to create your own repository, then clone it.
+2. Remove the example apps: `pnpm remove-app ouija` and `pnpm remove-app haunted-retro`.
+3. Scaffold your app: `pnpm new-app haunted-chess "Haunted Chess"`. This copies `templates/app` to `apps/haunted-chess` and wires it into the server and the site. Run `pnpm install` afterwards so the workspace links the new package.
+4. Start it: `pnpm dev`.
+
+Optional:
+
+- Choose which apps run with `SEANCE_APPS` (server and site), for example `SEANCE_APPS=haunted-chess pnpm dev`. Leave it unset to run every installed app.
+- Mark high-frequency actions as ephemeral with `ephemeralActions` in your plugin. Ephemeral actions run through your reducer and are broadcast to the room, but are not written to Postgres. The state is saved with the next persisted action.
+
+   ```ts
+   export const hauntedChessPlugin: PluginDefinition<State, Action> = {
+     appType: "haunted-chess",
+     initialState,
+     reducer,
+     ephemeralActions: ["pointer-move"], // action `type` values; Ouija uses ["move"]
+   };
+   ```
+
+- Discard the app with `pnpm remove-app haunted-chess`. It deletes `apps/haunted-chess` and removes the lines, dependencies and tsconfig references that `new-app` added. Run `pnpm install` afterwards to update the lockfile.
+
+## Limitations
+
+- Room state is cached in the memory of a single server process.
+- Ephemeral changes are not saved to Postgres until the next persisted action in that room.
+- They are lost if the server restarts, or when the room's cache entry is evicted (10 seconds after the last participant leaves).
+- Run one server instance per app. Several instances serving the **same** app against one database would each keep their own cache and presence. Different apps can share a database (the live demos do), because each room belongs to one app.
 
 ## What the skeleton gives every app
 

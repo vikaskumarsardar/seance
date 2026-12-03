@@ -1,0 +1,471 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for action classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1796328794016
+    },
+    "2.4 Write property test for single database read per room": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329054857
+    },
+    "2.5 Write property test for failed initial load": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329151690
+    },
+    "2.6 Write property test for ephemeral broadcast without persistence": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329227158
+    },
+    "2.7 Write property test for cumulative persisted state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329298271
+    },
+    "2.8 Write property test for failed persistence": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329360877
+    },
+    "2.9 Write property test for cache-first join after ephemeral actions": {
+      "status": "passed",
+      "lastRunTimestamp": 1796329444536
+    },
+    "5.4 Write property test for the add/remove round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796330040277
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `ephemeralActions` and `isEphemeralAction`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685285
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328697439
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328746343
+      }
+    ],
+    "1.2 Write property test for action classification": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685356
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328753777
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328833821
+      }
+    ],
+    "2.1 Add the cache and update `MessageHandler.dispatchActionHandler`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685418
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328753857
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328834321
+      }
+    ],
+    "2.2 Implement cache-first `joinRoomHandler`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685468
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328844090
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328900559
+      }
+    ],
+    "2.3 Evict the cache entry when a room's presence list becomes empty": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685521
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328913175
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328980016
+      }
+    ],
+    "2.4 Write property test for single database read per room": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685570
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328986380
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329070687
+      }
+    ],
+    "2.5 Write property test for failed initial load": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685625
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329071051
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329167944
+      }
+    ],
+    "2.6 Write property test for ephemeral broadcast without persistence": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685691
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329168359
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329242462
+      }
+    ],
+    "2.7 Write property test for cumulative persisted state": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685755
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329242063
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329313959
+      }
+    ],
+    "2.8 Write property test for failed persistence": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685820
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329314310
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329376383
+      }
+    ],
+    "2.9 Write property test for cache-first join after ephemeral actions": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685889
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329376572
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329459848
+      }
+    ],
+    "2.10 Write unit tests for cache eviction": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328685950
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329460508
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329547774
+      }
+    ],
+    "3.1 Add `ephemeralActions` to `ouijaPlugin`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686000
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328753933
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328835027
+      }
+    ],
+    "3.2 Write unit tests for the Ouija declaration": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686053
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328844178
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328900143
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686131
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329554072
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329603554
+      }
+    ],
+    "5.1 Create the shared helper and update `new-app.mjs`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686237
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329610206
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329870353
+      }
+    ],
+    "5.2 Write unit tests for the shared helper": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686298
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329877959
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329981124
+      }
+    ],
+    "5.3 Implement `scripts/remove-app.mjs`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686350
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329878361
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329981669
+      }
+    ],
+    "5.4 Write property test for the add/remove round trip": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686404
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329987920
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330056014
+      }
+    ],
+    "5.5 Write example and CLI tests for remove-app": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686463
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330056680
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330123804
+      }
+    ],
+    "6.1 Create `.github/workflows/ci.yml`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686512
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329610287
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329870769
+      }
+    ],
+    "7.1 Add the badge and the two sections to `README.md`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686556
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329610749
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329870905
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328686606
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330129835
+      },
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330230468
+      }
+    ],
+    "1. Add ephemeral action classification to `@seance/core`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328833881
+      }
+    ],
+    "3. Declare Ouija ephemeral actions": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796328900197
+      }
+    ],
+    "2. Add the room state cache, cache-first join and eviction to the server": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329547838
+      }
+    ],
+    "6. Add the CI workflow": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329870824
+      }
+    ],
+    "7. Update the README": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796329870996
+      }
+    ],
+    "5. Implement `pnpm remove-app`": [
+      {
+        "executionId": "6b7723b9-2052-4487-bb32-66ee9ac57d49",
+        "chatSessionId": "sess_714edefe-9f66-4566-b36c-d3d68565aa78",
+        "timestamp": 1796330123860
+      }
+    ]
+  }
+}

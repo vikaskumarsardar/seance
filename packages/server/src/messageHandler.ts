@@ -5,6 +5,7 @@ import WebSocket from "ws";
 import {
   parseClientMessage,
   ParseError,
+  isEphemeralAction,
   type ServerMessage,
   type Participant,
 } from "@seance/core";
@@ -31,8 +32,53 @@ function getOrigin(): string {
   return (process.env.PUBLIC_ORIGIN ?? "").replace(/\/+$/, "");
 }
 
+/** In-memory copy of a room's app type and current shared state. */
+interface CachedRoom {
+  appType: string;
+  state: unknown;
+}
+
 export class MessageHandler {
+  /** Room state cache, keyed by roomId. Process memory only. */
+  private stateCache = new Map<string, CachedRoom>();
+
   constructor(private deps: MessageHandlerDeps) {}
+
+  /**
+   * Returns the cached room, or loads it from the database on a miss and
+   * caches it. Returns null (and caches nothing) if the room is missing or
+   * the read throws; the error message is reported via `onError`.
+   */
+  private async getCachedOrLoad(
+    roomId: string,
+    onError: (message: string) => void
+  ): Promise<CachedRoom | null> {
+    const cached = this.stateCache.get(roomId);
+    if (cached) return cached;
+
+    let room;
+    try {
+      room = await this.deps.prisma.getRoom(roomId);
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : "Database error while loading room"
+      );
+      return null;
+    }
+    if (!room) {
+      onError("Room not found");
+      return null;
+    }
+
+    // A queued action may have filled the cache while we awaited the read
+    // (joins load outside the room queue). Never overwrite newer state.
+    const filled = this.stateCache.get(roomId);
+    if (filled) return filled;
+
+    const entry: CachedRoom = { appType: room.appType, state: room.state };
+    this.stateCache.set(roomId, entry);
+    return entry;
+  }
 
   // ---------------------------------------------------------------------------
   // Public interface
@@ -116,6 +162,17 @@ export class MessageHandler {
           type: "presence_updated",
           presenceList: presence.getPresenceList(roomId),
         });
+
+        // Room is empty: evict its cached state. Runs through the per-room
+        // queue so it cannot interleave with an in-flight action, and
+        // re-checks emptiness in case someone joined in the meantime.
+        if (presence.getPresenceList(roomId).length === 0) {
+          void this.deps.queue.enqueue(roomId, async () => {
+            if (presence.getPresenceList(roomId).length === 0) {
+              this.stateCache.delete(roomId);
+            }
+          });
+        }
       }
     );
   }
@@ -177,23 +234,13 @@ export class MessageHandler {
       participantId?: string;
     }
   ): Promise<void> {
-    const { prisma, connections, presence } = this.deps;
+    const { connections, presence } = this.deps;
 
-    // 1. Room must exist.
-    let room;
-    try {
-      room = await prisma.getRoom(msg.roomId);
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Database error while loading room";
-      this.send(ws, { type: "error", message });
-      return;
-    }
-
-    if (!room) {
-      this.send(ws, { type: "error", message: "Room not found" });
-      return;
-    }
+    // 1. Room must exist (cache first, DB only on a miss).
+    const room = await this.getCachedOrLoad(msg.roomId, (message) =>
+      this.send(ws, { type: "error", message })
+    );
+    if (!room) return;
 
     // 2. Display name validation.
     if (isBlank(msg.displayName)) {
@@ -338,21 +385,11 @@ export class MessageHandler {
 
     // 2. Enqueue the task so actions for this room run serially.
     queue.enqueue(msg.roomId, async () => {
-      // a. Load the current room state from DB.
-      let room;
-      try {
-        room = await prisma.getRoom(msg.roomId);
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Database error while loading room";
-        this.send(ws, { type: "error", message });
-        return;
-      }
-
-      if (!room) {
-        this.send(ws, { type: "error", message: "Room not found" });
-        return;
-      }
+      // a. Load the current room state (cache first, DB only on a miss).
+      const room = await this.getCachedOrLoad(msg.roomId, (message) =>
+        this.send(ws, { type: "error", message })
+      );
+      if (!room) return;
 
       // b. Plugin must be registered.
       const plugin = getPlugin(room.appType);
@@ -383,17 +420,23 @@ export class MessageHandler {
         return; // State unchanged, nothing broadcast.
       }
 
-      // d. Persist before broadcast (Requirements: 6.2, 10.3).
-      try {
-        await prisma.updateRoomState(msg.roomId, newState);
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Database error during state update";
-        this.send(ws, { type: "error", message: "State persistence failed" });
-        return; // No broadcast on DB failure (Requirement: 10.4).
+      // d. Ephemeral actions: update the cache and broadcast, no DB write.
+      if (isEphemeralAction(plugin, msg.action)) {
+        this.stateCache.set(msg.roomId, { appType: room.appType, state: newState });
+        this.broadcast(msg.roomId, { type: "state_updated", state: newState });
+        return;
       }
 
-      // e. Broadcast state_updated to ALL participants in the room.
+      // e. Persist before broadcast (Requirements: 6.2, 10.3).
+      try {
+        await prisma.updateRoomState(msg.roomId, newState);
+      } catch {
+        this.send(ws, { type: "error", message: "State persistence failed" });
+        return; // No broadcast on DB failure; cache keeps the previous state.
+      }
+      this.stateCache.set(msg.roomId, { appType: room.appType, state: newState });
+
+      // f. Broadcast state_updated to ALL participants in the room.
       this.broadcast(msg.roomId, {
         type: "state_updated",
         state: newState,
