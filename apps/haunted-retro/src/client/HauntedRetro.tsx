@@ -58,8 +58,9 @@ const CSS = `
   padding: .65rem .7rem; font-size: .92rem; line-height: 1.4; word-break: break-word; animation: retro-in .5s ease both; }
 .retro-card.mine { border-color: rgba(124,58,237,.55); }
 .retro-card.top { border-color: #fbbf24; box-shadow: 0 0 22px rgba(251,191,36,.25); }
-.retro-card .meta { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .5rem;
-  font-size: .72rem; color: var(--text-muted); font-family: var(--font-mono); }
+.retro-card .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .5rem;
+  margin-top: .5rem; font-size: .72rem; color: var(--text-muted); font-family: var(--font-mono); }
+.retro-card .meta > span:first-child { white-space: nowrap; }
 .retro-card .actions { display: flex; gap: .35rem; }
 .retro-link { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); cursor: pointer;
   font: inherit; font-size: .72rem; padding: .2rem .55rem; border-radius: 999px; transition: border-color .15s, color .15s; }
