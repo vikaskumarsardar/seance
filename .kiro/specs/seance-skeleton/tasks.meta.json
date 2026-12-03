@@ -1,5 +1,42 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.3 Write property test for ClientMessage round-trip (Property 1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331013970
+    },
+    "5.2 Write property test for serial action processing (Property 10)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331023430
+    },
+    "4.4 Write property test for grace period presence invariant (Property 7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331045220
+    },
+    "5.4 Write property test for blank display name rejection (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331049633
+    },
+    "4.3 Write property test for presence list membership after join (Property 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331050506
+    },
+    "10. Write property test for room creation response invariants (Property 9)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331128120
+    },
+    "7.2 Write property test for participantId localStorage round-trip (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331136701
+    },
+    "5.7 Write property test for reducer error isolation (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331143590
+    },
+    "5.8 Write property test for state persistence before broadcast (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796331173493
+    }
+  },
   "executionHistory": {
     "1. Scaffold monorepo structure": [
       {
@@ -264,6 +301,150 @@
         "executionId": "d512a101-3714-4fec-85b6-d0b48c6ebe8c",
         "chatSessionId": "sess_eadefbe9-f5bd-43b0-b91a-2f1101406294",
         "timestamp": 1796121580141
+      }
+    ],
+    "2.3 Write property test for ClientMessage round-trip (Property 1)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796330978509
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331064890
+      }
+    ],
+    "4.3 Write property test for presence list membership after join (Property 6)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796330978629
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331065236
+      }
+    ],
+    "4.4 Write property test for grace period presence invariant (Property 7)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796330978751
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331066116
+      }
+    ],
+    "5.2 Write property test for serial action processing (Property 10)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796330978879
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331066846
+      }
+    ],
+    "5.4 Write property test for blank display name rejection (Property 2)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796330979387
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331067418
+      }
+    ],
+    "5.5 Write property test for display name length enforcement (Property 3)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331068101
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331190392
+      }
+    ],
+    "5.7 Write property test for reducer error isolation (Property 4)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331068427
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331191713
+      }
+    ],
+    "5.8 Write property test for state persistence before broadcast (Property 5)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331069263
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331190777
+      }
+    ],
+    "7.2 Write property test for participantId localStorage round-trip (Property 8)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331070199
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331190283
+      }
+    ],
+    "10. Write property test for room creation response invariants (Property 9)": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331070514
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331190179
+      }
+    ],
+    "11. Checkpoint — ensure all property tests and unit tests pass": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331191979
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331236524
+      }
+    ],
+    "12. Final checkpoint — full suite passes": [
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331237039
+      },
+      {
+        "executionId": "ddf783bb-86ea-43e7-aaa0-5bcf1219b528",
+        "chatSessionId": "sess_faa46b84-891f-4bb6-aa5c-f3bfee5020f4",
+        "timestamp": 1796331278362
       }
     ]
   }

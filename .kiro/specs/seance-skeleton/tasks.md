@@ -26,7 +26,7 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Throw a `ParseError` for malformed JSON or missing/wrong fields
     - _Requirements: 9.4_
 
-  - [ ]* 2.3 Write property test for ClientMessage round-trip (Property 1)
+  - [x]* 2.3 Write property test for ClientMessage round-trip (Property 1)
     - **Property 1: ClientMessage round-trip**
     - Use `fc.oneof` over all three `ClientMessage` variants with random string/UUID fields
     - Encode to JSON then `parseClientMessage`; assert structural equivalence
@@ -56,12 +56,12 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Implement `addParticipant`, `removeWithGrace`, `cancelGrace`, `getPresenceList`, and `replaceConnection` methods
     - _Requirements: 3.1, 3.4, 3.6, 4.1, 4.2, 4.3, 4.5_
 
-  - [ ]* 4.3 Write property test for presence list membership after join (Property 6)
+  - [x]* 4.3 Write property test for presence list membership after join (Property 6)
     - **Property 6: Presence list membership after join**
     - Generate random sets of join requests (valid names, ≤ 32 chars); assert each participant appears exactly once in the returned presence list and in the broadcast
     - **Validates: Requirements 3.1, 4.1, 4.5**
 
-  - [ ]* 4.4 Write property test for grace period presence invariant (Property 7)
+  - [x]* 4.4 Write property test for grace period presence invariant (Property 7)
     - **Property 7: Grace period presence invariant**
     - Generate random participant sets; simulate disconnect + reconnect within / after 10 s using mocked timers; assert presence list membership matches expected outcome
     - **Validates: Requirements 4.2, 4.3**
@@ -72,7 +72,7 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Provide `enqueue(roomId, task)` method that runs tasks serially per room
     - _Requirements: 6.5_
 
-  - [ ]* 5.2 Write property test for serial action processing (Property 10)
+  - [x]* 5.2 Write property test for serial action processing (Property 10)
     - **Property 10: Serial action processing**
     - Generate random sequences of concurrent `dispatch_action` tasks for the same room; assert final state equals sequential application in enqueue order
     - **Validates: Requirements 6.5**
@@ -82,12 +82,12 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - `isOverLength(name: string): boolean` — true when `name.length > 32`
     - _Requirements: 3.3, 3.5_
 
-  - [ ]* 5.4 Write property test for blank display name rejection (Property 2)
+  - [x]* 5.4 Write property test for blank display name rejection (Property 2)
     - **Property 2: Blank display name rejection**
     - Generate whitespace-only strings and empty string; assert `isBlank` returns true and a `join_room` using them yields an error with no presence mutation
     - **Validates: Requirements 3.3**
 
-  - [ ]* 5.5 Write property test for display name length enforcement (Property 3)
+  - [x]* 5.5 Write property test for display name length enforcement (Property 3)
     - **Property 3: Display name length enforcement**
     - Generate strings with `minLength: 33`; assert `isOverLength` returns true and a `join_room` using them yields an error with no presence mutation
     - **Validates: Requirements 3.5**
@@ -99,12 +99,12 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Implement `dispatchActionHandler`: look up plugin, enqueue action via `RoomActionQueue`, apply reducer, persist state, broadcast `state_updated`; on reducer throw send error only to dispatcher
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 5.1, 5.3, 6.1, 6.2, 6.3, 7.3, 9.3, 9.6_
 
-  - [ ]* 5.7 Write property test for reducer error isolation (Property 4)
+  - [x]* 5.7 Write property test for reducer error isolation (Property 4)
     - **Property 4: Reducer error isolation**
     - Generate random states + actions; stub reducer to throw; assert in-memory state and DB mock are unchanged and no `state_updated` is dispatched
     - **Validates: Requirements 6.3, 10.4**
 
-  - [ ]* 5.8 Write property test for state persistence before broadcast (Property 5)
+  - [x]* 5.8 Write property test for state persistence before broadcast (Property 5)
     - **Property 5: State persistence before broadcast**
     - Generate valid state transitions using the in-memory Prisma fake; intercept `updateRoomState` and broadcast calls; assert persist always precedes broadcast and that a fake DB failure suppresses the broadcast
     - **Validates: Requirements 6.2, 10.3, 10.4**
@@ -125,7 +125,7 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Create `packages/client/.env.example` documenting `NEXT_PUBLIC_WS_URL`
     - _Requirements: 8.4, 8.5_
 
-  - [ ]* 7.2 Write property test for participantId localStorage round-trip (Property 8)
+  - [x]* 7.2 Write property test for participantId localStorage round-trip (Property 8)
     - **Property 8: participantId localStorage round-trip**
     - Generate random `roomId` and `participantId` values; simulate a `room_joined` message; assert the value is stored under `seance:participantId:{roomId}` and returned verbatim in the next `join_room` message for that room
     - **Validates: Requirements 3.6, 3.7, 3.8**
@@ -165,15 +165,15 @@ Implement the pnpm workspaces monorepo skeleton for real-time multiplayer web ap
     - Add a `SeanceProvider` wrapper in the root layout that initialises `WebSocketManager`
     - _Requirements: 12.5_
 
-- [ ]* 10. Write property test for room creation response invariants (Property 9)
+- [x]* 10. Write property test for room creation response invariants (Property 9)
   - **Property 9: Room creation response invariants**
   - Generate random registered `appType` values; call `createRoomHandler` with the in-memory Prisma fake; assert `roomId` matches UUID v4 regex, `joinLink` equals `{origin}/room/{roomId}`, and the persisted initial state equals the plugin's declared `initialState`
   - **Validates: Requirements 2.1, 2.2, 2.3, 2.5, 5.1**
 
-- [ ] 11. Checkpoint — ensure all property tests and unit tests pass
+- [x] 11. Checkpoint — ensure all property tests and unit tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 12. Final checkpoint — full suite passes
+- [x] 12. Final checkpoint — full suite passes
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { isEphemeralAction } from "./index.js";
+import { isEphemeralAction, parseClientMessage, type ClientMessage } from "./index.js";
 
 // Feature: template-dx, Property 1: Action classification follows the plugin's ephemeralActions list
 describe("isEphemeralAction", () => {
@@ -57,6 +57,38 @@ describe("isEphemeralAction", () => {
           expect(isEphemeralAction({}, action)).toBe(false);
         },
       ),
+      { numRuns: 100 },
+    );
+  });
+});
+
+// Feature: seance-skeleton, Property 1: ClientMessage round-trip
+// **Validates: Requirements 9.4, 9.5**
+describe("parseClientMessage round-trip", () => {
+  const arbId = fc.oneof(fc.uuid(), fc.string({ maxLength: 20 }));
+  // JSON-safe action payloads; normalised so -0 (serialised as 0) compares equal.
+  const arbAction = fc.jsonValue().map((v) => JSON.parse(JSON.stringify(v)) as unknown);
+
+  const arbMessage: fc.Arbitrary<ClientMessage> = fc.oneof(
+    fc.record({ type: fc.constant("create_room" as const), appType: arbId }),
+    fc.record({
+      type: fc.constant("join_room" as const),
+      roomId: arbId,
+      displayName: fc.string({ maxLength: 30 }),
+      participantId: fc.option(arbId, { nil: undefined }),
+    }),
+    fc.record({
+      type: fc.constant("dispatch_action" as const),
+      roomId: arbId,
+      action: arbAction,
+    }),
+  );
+
+  it("parses an encoded ClientMessage back to an equivalent value", () => {
+    fc.assert(
+      fc.property(arbMessage, (msg) => {
+        expect(parseClientMessage(JSON.stringify(msg))).toEqual(msg);
+      }),
       { numRuns: 100 },
     );
   });
