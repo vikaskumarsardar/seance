@@ -6,9 +6,9 @@
       "trigger": "PostFileSave",
       "action": {
         "type": "command",
-        "command": "pnpm --filter @seance/server test"
+        "command": "pnpm --filter @seance/server test > .kiro/hooks/last-test-run.log 2>&1"
       },
-      "description": "Runs the server unit tests whenever a server source file is saved, so protocol, presence and reducer regressions are caught immediately.",
+      "description": "Runs the server test suite whenever Kiro saves a server source file, so protocol, presence and reducer regressions in agent edits are caught immediately. Output goes to .kiro/hooks/last-test-run.log.",
       "matcher": "packages/server/src/.*\\.ts$",
       "enabled": true
     }

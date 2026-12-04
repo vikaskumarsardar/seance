@@ -145,7 +145,7 @@ Everything Kiro produced is in [`.kiro/`](.kiro):
 
 - **Specs** ([`.kiro/specs/`](.kiro/specs)): requirements → design → tasks for the skeleton, Ouija and Haunted Retro. The skeleton's requirements were revised after review to fix a refresh-identity bug before any code existed. Each app's `tasks.md` records what changed between Kiro's plan and the final code, and why.
 - **Steering** ([`.kiro/steering/`](.kiro/steering)): product, tech, structure and an app-authoring guide. Kiro loaded these automatically when it planned the apps.
-- **Hooks** ([`.kiro/hooks/`](.kiro/hooks)): runs the server test suite whenever a server source file is saved.
+- **Hooks** ([`.kiro/hooks/`](.kiro/hooks)): whenever Kiro saves a server source file, the server test suite runs automatically; the result is written to `.kiro/hooks/last-test-run.log` (gitignored).
 
 ## License
 
