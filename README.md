@@ -11,6 +11,8 @@ Built for **Kiroween 2026**, Skeleton Crew category, with [Kiro](https://kiro.de
 | 🔮 **Ouija** | A party game. Everyone's cursor is a ghost hand, and the planchette sits in the middle of all hands, so the group has to steer together to spell the spirit's answer. | [`apps/ouija`](apps/ouija) |
 | 🎃 **Haunted Retro** | A team tool. Write retro cards in secret, reveal them together, vote with candles, discuss the top items and export a summary. | [`apps/haunted-retro`](apps/haunted-retro) |
 
+🎬 **Demo video (2½ min):** https://www.youtube.com/watch?v=iDlwXGMAAGk
+
 **Try them live** (one app per deployment, as the template intends):
 - 🔮 **Ouija:** https://seance-mu.vercel.app
 - 🎃 **Haunted Retro:** https://seance-zed3.vercel.app
